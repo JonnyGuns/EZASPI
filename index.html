@@ -1,18 +1,19 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EZasPI</title>
-<meta name="description" content="Free Planetary Industry template maker for EVE Online. Pick a P4 or blueprint and copy ready-made colony templates, with live Jita prices."><meta property="og:title" content="EZasPI"><meta property="og:description" content="Free Planetary Industry template maker for EVE Online. Pick a P4 or blueprint and copy ready-made colony templates, with live Jita prices."><meta property="og:type" content="website">
+<title>EZASPI</title>
+<meta name="description" content="Free Planetary Industry template maker for EVE Online. Pick a P4 or blueprint and copy ready-made colony templates, with live Jita prices."><meta property="og:title" content="EZASPI"><meta property="og:description" content="Free Planetary Industry template maker for EVE Online. Pick a P4 or blueprint and copy ready-made colony templates, with live Jita prices."><meta property="og:type" content="website">
 <meta name="claude:search" content="A planetary interaction template maker for EVE Online. Choose a P4, or a blueprint such as Nanite Repair Paste, to get a ready-made template for every colony and factory behind it, or pick a P2 and a planet and set extractor heads, command center level and layout, then copy the template into the game. Ranks the eight P4s by Jita market price and by ISK per colony, and shows prices for all 24 P2s. Dark page with colony maps drawn on planet-coloured panels. Also reads and explains a pasted template. PI planner, PI colony builder.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;650&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;650&family=Share+Tech+Mono&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#1b1412;--up:#281e1a;--ink:#f4ebe4;--dim:#bfaea3;--line:#4a3a33;--hot:#ff4f8b;--teal:#4fd6d2;--bif:#f5a13c;--aif:#ffe04a;--sto:#6db4f0;--pl:#6b4426}
+:root{color-scheme:dark;--bg:#141715;--up:#1d221f;--ink:#cbd8cd;--dim:#8ea193;--line:#364139;--green:#6fae80;--pick:#2c5239;--hot:#c4668a;--teal:#62bdb6;--bif:#d9964a;--aif:#d9c25a;--sto:#6ea3d0;--pl:#6b4426;--code:"Share Tech Mono",Consolas,monospace}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
 header,section{padding:clamp(20px,3vw,40px) max(16px,calc((100% - 1200px)/2))}
 h1{font-size:clamp(32px,5vw,44px);line-height:1.05;margin:0 0 8px;font-weight:650}
 h2{font-size:25px;line-height:1.15;margin:0 0 10px;font-weight:650}
 p{margin:0 0 12px;max-width:68ch}.dim{color:var(--dim)}
-header{padding-bottom:4px}
+header{padding-bottom:4px;position:relative}header>:not(canvas){position:relative}#rain{position:absolute;inset:0;width:100%;height:100%;opacity:.3;-webkit-mask:linear-gradient(90deg,#0003,#000);mask:linear-gradient(90deg,#0003,#000)}
+h1,h2,h3{font-family:var(--code);font-weight:400!important}h1{color:var(--green)}.nums b,.rank em{font-family:var(--code);font-weight:400!important}
 footer{padding:24px max(16px,calc((100% - 1200px)/2));font-size:14px;color:var(--dim)}
 .work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:stretch}
 .map{background:var(--pl);display:flex;flex-direction:column;padding:16px;min-height:560px}
@@ -24,16 +25,17 @@ select,input[type=text],input[type=number],textarea{width:100%;min-height:44px;b
 textarea{font:14px/1.45 ui-monospace,Consolas,monospace;resize:vertical;display:block}
 button,.seg label{min-height:44px;font:inherit;font-weight:500;cursor:pointer;background:var(--up);color:var(--ink);border:1px solid var(--line);padding:8px 14px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}.seg label{display:flex;align-items:center;flex:1 0 auto;justify-content:center}
-.seg input{position:absolute;opacity:0}.seg label:has(:checked){background:var(--ink);color:var(--bg)}
+.seg input{position:absolute;opacity:0}.seg label:has(:checked){background:var(--pick);border-color:#457a56;color:#dcebdf}
 :focus-visible,.seg label:has(:focus-visible){outline:3px solid var(--teal);outline-offset:2px}
-button.go{background:var(--hot);border-color:var(--hot);color:#1b0410;font-weight:650;font-size:18px;padding-inline:24px}
+button.go{background:var(--hot);border-color:var(--hot);color:#17070e;font-weight:650;font-size:18px;padding-inline:24px}
 button.go:disabled{opacity:.4;cursor:not-allowed}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
-input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
-.bar{height:14px;background:var(--up);margin:4px 0 12px}.bar i{display:block;height:100%;background:var(--teal)}.bar.over i{background:var(--hot)}
+input[type=range]{width:100%;min-height:32px;appearance:none;-webkit-appearance:none;background:linear-gradient(var(--line),var(--line)) center/100% 6px no-repeat}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--green)}input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--green)}
+.bar{height:14px;background:var(--up);margin:4px 0 12px}.bar i{display:block;height:100%;background:var(--green)}.bar.over i{background:var(--hot)}
 .row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.warn{color:#ff9dbf;font-weight:500}.warn:empty{display:none}
-.out{background:#120d0b}.out .row{align-items:center;justify-content:flex-start;margin-bottom:12px}
+.warn{color:#dd93ae;font-weight:500}.warn:empty{display:none}
+.out{background:#0f1210}.out .row{align-items:center;justify-content:flex-start;margin-bottom:12px}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:0 0 20px}.nums b{display:block;font-size:32px;line-height:1.1;font-weight:650}.nums span{color:var(--dim)}
 ol{padding-left:1.3em;margin:0;max-width:72ch}li{margin-bottom:6px}
 .all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:6px}
@@ -43,20 +45,20 @@ dl{display:grid;grid-template-columns:7.5em 1fr;gap:6px 14px;margin:0}dt{font:60
 @media(max-width:640px){.work,#rd{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:5.5em 1fr}.map{min-height:500px}}
 .rank{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:4px 12px}.rank label{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:0 10px;padding:5px 10px 8px;background:var(--up);border:1px solid transparent;cursor:pointer;min-height:44px;font-size:15px}
 .rank label:has(:checked){border-color:var(--hot)}.rank label:has(:focus-visible){outline:3px solid var(--teal);outline-offset:2px}.rank input{position:absolute;opacity:0}
-.rank b{font-weight:500}.rank i{position:absolute;left:0;bottom:0;height:3px;background:var(--aif)}.rank label:has(:checked) i{background:var(--hot)}.rank em{font-style:normal;font-weight:650;margin-left:auto}.rank small{font-size:13px;color:var(--dim)}
-#sorts{margin-bottom:10px}#sorts label,#sorts2 label{flex:0 1 auto}legend h2{margin:0 0 4px}details{margin-top:12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}a{color:var(--teal)}.pair{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:20px}
+.rank b{font-weight:500}.rank i{position:absolute;left:0;bottom:0;height:3px;background:var(--green)}.rank label:has(:checked) i{background:var(--hot)}.rank em{font-style:normal;font-weight:650;margin-left:auto}.rank small{font-size:13px;color:var(--dim)}
+#sorts{margin-bottom:10px}#sorts label,#sorts2 label{flex:0 1 auto}legend h2{margin:0 0 4px}details{margin-top:12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}a{color:var(--green)}.pair{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:20px}
 [hidden]{display:none!important}
-.g{padding-block:22px}.g:nth-child(odd){background:var(--up)}.g h3{font-size:21px;line-height:1.2;margin:0 0 12px;font-weight:650}.g h3 span{font-weight:400;color:var(--dim);font-size:16px}
+.g{padding-block:22px}.g:nth-child(odd){background:var(--up)}.g h3{font-size:21px;line-height:1.2;margin:0 0 12px;font-weight:650}.g h3 span{font-family:Saira,"Segoe UI",sans-serif;font-weight:400;color:var(--dim);font-size:16px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
 .split{grid-column:1/-1}.split p{margin:0 0 8px}
-.card{display:grid;grid-template-columns:minmax(0,1fr) 92px;grid-template-rows:auto auto 1fr auto;align-items:start;gap:6px 10px;padding:14px;color:#fff}.card h4{margin:0;font-size:19px;line-height:1.2;font-weight:650}.card p{margin:0;font-size:15px}
-.card .did{grid-column:2;grid-row:1;justify-self:end;display:flex;align-items:center;gap:7px;min-height:44px;margin:-12px 0 -8px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}.did input{width:20px;height:20px;margin:0;accent-color:#fff;cursor:pointer}
-.card.done{background:#39322e!important}.card.done>:not(.did){opacity:.45;filter:grayscale(1)}.card.done>:focus-within{opacity:1}
-.card svg{grid-column:2;grid-row:2/4;width:92px;height:150px}.card .seg label{min-height:44px;padding:6px 10px;font-size:14px;flex:0 1 auto;background:#1b1412;border-color:#1b1412}.card .seg label:has(:checked){background:#fff;color:#1b1412}
+.card{display:grid;grid-template-columns:minmax(0,1fr) 92px;grid-template-rows:auto auto 1fr auto;align-items:start;gap:6px 10px;padding:14px;color:#edf3ee}.card h4{margin:0;font-size:19px;line-height:1.2;font-weight:650}.card p{margin:0;font-size:15px}
+.card .did{grid-column:2;grid-row:1;justify-self:end;display:flex;align-items:center;gap:7px;min-height:44px;margin:-12px 0 -8px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}.did input{width:20px;height:20px;margin:0;accent-color:#b9cbbd;cursor:pointer}
+.card.done{background:#262b28!important}.card.done>:not(.did){opacity:.45;filter:grayscale(1)}.card.done>:focus-within{opacity:1}
+.card svg{grid-column:2;grid-row:2/4;width:92px;height:150px}.card .seg label{min-height:44px;padding:6px 10px;font-size:14px;flex:0 1 auto;background:#141715;border-color:#141715}.card .seg label:has(:checked){background:#b9cbbd;border-color:#b9cbbd;color:#141715}
 .card .act{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}.card .act .go{flex:1;font-size:16px}
 @media(max-width:640px){.rank small{order:3;flex-basis:100%}.pair{grid-template-columns:minmax(0,1fr);gap:0;margin-bottom:20px}}
 </style></head><body>
-<header><h1>EZasPI</h1><p class="dim">Planetary industry templates for EVE Online. Choose a P4 or a blueprint and copy a ready-made template for every colony and factory behind it, or set up a single P2 yourself.</p>
+<header><canvas id="rain" aria-hidden="true"></canvas><h1>EZASPI</h1><p class="dim">Planetary industry templates for EVE Online. Choose a P4 or a blueprint and copy a ready-made template for every colony and factory behind it, or set up a single P2 yourself.</p>
 <div class="seg" id="views"><label><input type="radio" name="view" value="p4">Plan a product</label><label><input type="radio" name="view" value="p2">Set up one P2</label></div></header>
 <main id="v4"><section>
 <label class="t" for="bp">What do you want to make?</label><select id="bp" style="max-width:640px;margin-bottom:18px"></select>
@@ -93,7 +95,7 @@ dl{display:grid;grid-template-columns:7.5em 1fr;gap:6px 14px;margin:0}dt{font:60
 <textarea id="paste" rows="4" aria-label="Paste a template" placeholder='{"CmdCtrLv": 5, "Cmt": ...'></textarea><div id="rd"></div></section>
 <section class="out"><h2>How the format works</h2><dl id="key"></dl></section>
 </div>
-<footer><p>Prices are Jita 4-4 orders from <a href="https://market.fuzzwork.co.uk/">Fuzzwork</a>.</p><p>EVE Online and all related names, images and data are the property of CCP hf. © CCP hf. All rights reserved. EZasPI is a free fan-made tool and is not affiliated with or endorsed by CCP hf.</p></footer>
+<footer><p>Prices are Jita 4-4 orders from <a href="https://market.fuzzwork.co.uk/">Fuzzwork</a>.</p><p>EVE Online and all related names, images and data are the property of CCP hf. © CCP hf. All rights reserved. EZASPI is a free fan-made tool and is not affiliated with or endorsed by CCP hf.</p></footer>
 <script id="core">
 // Ids and costs come from the EVE static data export. Planet: [name, map colour, basic, advanced, launchpad, storage, extractor, raws]
 const PL={2016:['Barren','#7d5227',2473,2474,2544,2541,2848,[2268,2267,2288,2073,2270]],13:['Gas','#77705a',2492,2494,2543,2536,3060,[2268,2267,2309,2310,2311]],12:['Ice','#3f6c86',2493,2491,2552,2257,3061,[2268,2272,2073,2310,2286]],2015:['Lava','#8c3019',2469,2470,2555,2558,3062,[2267,2307,2272,2306,2308]],2014:['Oceanic','#1f558f',2490,2485,2542,2535,3063,[2268,2288,2287,2073,2286]],2063:['Plasma','#17637c',2471,2472,2556,2560,3064,[2267,2272,2270,2306,2308]],2017:['Storm','#4d5569',2483,2484,2557,2561,3067,[2268,2267,2309,2310,2308]],11:['Temperate','#3f6b45',2481,2480,2256,2562,3068,[2268,2305,2288,2287,2073]]};
@@ -397,7 +399,7 @@ const live=c=>c.on.filter(p=>S.have.includes(p)),chosen=c=>live(c).includes(S.pi
 // Cards ticked as set up, kept separately for each P4 or blueprint
 const goal=()=>bpRow()?'b'+S.bp:'p'+S.p4,isDone=k=>!!S.done[goal()]?.includes(k);
 function card(c){const p=c.need||c.kind=='hub'?c.at:chosen(c),F=c.kind=='factory',U=c.kind=='hub',nm=U?'Finishing factory':F?(c.need?P4[c.id][0]+' factory':'P2 to P4 factory'):c.kind=='miner'?P1[c.id][0]:P2[c.id][0];
-  if(!p)return `<div class="card" style="background:#453a35"><h4>${nm}</h4><p>Needs ${c.on.map(names).join(' or ')}, which you have switched off.</p></div>`;
+  if(!p)return `<div class="card" style="background:#2a302c"><h4>${nm}</h4><p>Needs ${c.on.map(names).join(' or ')}, which you have switched off.</p></div>`;
   const t=made[c.key]=c.t||ready(c.kind,c.id,p,S.cc4),A=t.P.filter(x=>ROLE[x.T]=='aif').length,B=t.P.filter(x=>ROLE[x.T]=='bif').length;
   const rate=F?p4rate(t):0;
   const cnt=U?[...new Set(c.list)].map(i=>`${c.list.filter(x=>x==i).length} × ${item(i)}`):0;
@@ -523,6 +525,11 @@ $('all').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.p2=+b.dat
 $('fit').onclick=()=>{S.h=[0,0];const fits=()=>{const u=use(build(opts()));return u.p<=CC[S.cc][1]&&u.c<=CC[S.cc][0]};for(let i=0;i<20;i++){const k=i%2;S.h[k]++;if(!fits()){S.h[k]--;break}}show()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('json').value);$('said').textContent='Copied. Use Load from clipboard in EVE.'}catch{$('json').focus();$('json').select();$('said').textContent='Press Ctrl+C to copy the selected text.'}};
 const ro=new ResizeObserver(()=>{if(S.view=='p4')return paint();if(cur)draw($('svg'),cur);if(read&&$('rsvg'))draw($('rsvg'),read)});ro.observe($('map'));ro.observe($('rd'));ro.observe($('tree'));
+// Still columns of code behind the title. They don't move, so they stay easy on the eyes.
+const rain=()=>{const c=$('rain'),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1,g=c.getContext('2d');if(!w||!h)return;c.width=w*d;c.height=h*d;g.scale(d,d);g.font='14px Consolas,monospace';g.fillStyle='#6fae80';
+  let n=7;const rnd=()=>(n=n*16807%2147483647)/2147483647,abc='01234789ACDEFHKLPZ:=*+<>ｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ';
+  for(let x=4;x<w;x+=18){const end=rnd()*h*1.4,len=4+rnd()*9;for(let i=0;i<len;i++){g.globalAlpha=1-i/len;g.fillText(abc[rnd()*abc.length|0],x,end-i*17)}}};
+const rainO=new ResizeObserver(rain);rainO.observe($('rain'));
 const start=d=>{let o=d;if(!o?.p2)try{o=JSON.parse(localStorage.getItem(LS))}catch{}if(o&&P2[o.p2]&&PL[o.planet]&&Array.isArray(o.h))S={...S,...o};if(!P4[S.p4])S.p4=2869;if(!Array.isArray(S.have))S.have=[...ORDER];if(!S.pick)S.pick={};if(!S.buy||typeof S.buy!='object')S.buy={};if(!S.done||typeof S.done!='object')S.done={};rank();allP2();view();prices()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
 }</script></body></html>

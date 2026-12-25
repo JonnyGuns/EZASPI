@@ -1,4 +1,4 @@
-# EZasPI
+# EZASPI
 
 A free Planetary Industry template maker for EVE Online.
 
@@ -21,4 +21,4 @@ The whole app is `index.html`, with no build step. Open it in a browser, or host
 
 Prices are Jita 4-4 orders from [Fuzzwork](https://market.fuzzwork.co.uk/). Item and blueprint data come from CCP's EVE static data export.
 
-EVE Online and all related names, images and data are the property of CCP hf. © CCP hf. All rights reserved. EZasPI is a fan-made tool and is not affiliated with or endorsed by CCP hf.
+EVE Online and all related names, images and data are the property of CCP hf. © CCP hf. All rights reserved. EZASPI is a fan-made tool and is not affiliated with or endorsed by CCP hf.
