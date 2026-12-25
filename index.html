@@ -49,17 +49,21 @@ dl{display:grid;grid-template-columns:7.5em 1fr;gap:6px 14px;margin:0}dt{font:60
 #sorts{margin-bottom:10px}#sorts label,#sorts2 label{flex:0 1 auto}legend h2{margin:0 0 4px}details{margin-top:12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}a{color:var(--green)}.pair{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:20px}
 [hidden]{display:none!important}
 .g{padding-block:22px}.g:nth-child(odd){background:var(--up)}.g h3{font-size:21px;line-height:1.2;margin:0 0 12px;font-weight:650}.g h3 span{font-family:Saira,"Segoe UI",sans-serif;font-weight:400;color:var(--dim);font-size:16px}
+#sysbox{padding-bottom:0}#sysp{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}#sysp:empty,#can:empty{display:none}#sysp div{padding:6px 12px;color:#edf3ee;font-weight:500;line-height:1.3}#sysp small{display:block;font-weight:400;font-size:13px}#can dt{font:500 16px/1.5 Saira,sans-serif}#can dd span{color:var(--dim)}.seg label:has(:disabled){opacity:.4;cursor:not-allowed}.card select{width:auto;max-width:100%;min-height:44px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
 .split{grid-column:1/-1}.split p{margin:0 0 8px}
-.card{display:grid;grid-template-columns:minmax(0,1fr) 92px;grid-template-rows:auto auto 1fr auto;align-items:start;gap:6px 10px;padding:14px;color:#edf3ee}.card h4{margin:0;font-size:19px;line-height:1.2;font-weight:650}.card p{margin:0;font-size:15px}
+.card{display:grid;grid-template-columns:minmax(0,1fr) 92px;grid-template-rows:auto auto 1fr;align-items:start;gap:6px 10px;padding:14px;color:#edf3ee}.card h4{margin:0;font-size:19px;line-height:1.2;font-weight:650}.card p{margin:0;font-size:15px}
 .card .did{grid-column:2;grid-row:1;justify-self:end;display:flex;align-items:center;gap:7px;min-height:44px;margin:-12px 0 -8px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}.did input{width:20px;height:20px;margin:0;accent-color:#b9cbbd;cursor:pointer}
 .card.done{background:#262b28!important}.card.done>:not(.did){opacity:.45;filter:grayscale(1)}.card.done>:focus-within{opacity:1}
 .card svg{grid-column:2;grid-row:2/4;width:92px;height:150px}.card .seg label{min-height:44px;padding:6px 10px;font-size:14px;flex:0 1 auto;background:#141715;border-color:#141715}.card .seg label:has(:checked){background:#b9cbbd;border-color:#b9cbbd;color:#141715}
 .card .act{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}.card .act .go{flex:1;font-size:16px}
 @media(max-width:640px){.rank small{order:3;flex-basis:100%}.pair{grid-template-columns:minmax(0,1fr);gap:0;margin-bottom:20px}}
 </style></head><body>
-<header><canvas id="rain" aria-hidden="true"></canvas><h1>EZASPI</h1><p class="dim">Planetary industry templates for EVE Online. Choose a P4 or a blueprint and copy a ready-made template for every colony and factory behind it, or set up a single P2 yourself.</p>
+<header><canvas id="rain" aria-hidden="true"></canvas><h1>EZASPI</h1><p class="dim">Planetary industry templates for EVE Online. Pick your system to see what its planets can make, then copy a ready-made template for every colony and factory.</p>
 <div class="seg" id="views"><label><input type="radio" name="view" value="p4">Plan a product</label><label><input type="radio" name="view" value="p2">Set up one P2</label></div></header>
+<section id="sysbox"><label class="t" for="sys">Your system</label>
+<div class="row" style="justify-content:flex-start"><input type="text" id="sys" list="sysl" autocomplete="off" spellcheck="false" placeholder="Type a system name, such as Jita or Amarr" style="flex:1 1 220px;max-width:420px"><button id="sysx">Clear</button></div><datalist id="sysl"></datalist>
+<p id="sysn" class="dim" role="status" style="margin-top:8px"></p><div id="sysp"></div><dl id="can"></dl></section>
 <main id="v4"><section>
 <label class="t" for="bp">What do you want to make?</label><select id="bp" style="max-width:640px;margin-bottom:18px"></select>
 <fieldset id="p4box"><legend><h2>Which P4 is worth making?</h2></legend>
@@ -286,8 +290,8 @@ function hub(o,spots){const P=[],C=Math.PI/2,at=(i,H,S,T)=>{const [v,u]=i<0?[0,0
 function miner(o){const [,,B,,PAD,STO,ECU]=PL[o.planet],raw=P1[o.p1][1],P=[],L=[],R=[],C=Math.PI/2;
   const pin=(u,v,T,S,H=0)=>P.push({H,La:+(C+u).toFixed(5),Lo:+(C+v/Math.sin(C+u)).toFixed(5),S,T}),link=(a,b)=>L.push({D:b,Lv:0,S:a}),route=(P,Q,T)=>R.push({P,Q,T});
   const pad=pin(0,0,PAD,null),side=[];for(let i=0;i<o.n;i++){side.push(pin(0,(i+1)*STEP,B,o.p1));link(i?side[i-1]:pad,side[i])}
-  [0,1].forEach(k=>{const s=k?1:-1,line=[];for(let i=0;i<o.n;i++){line.push(pin(s*(.061+i*STEP),0,B,o.p1));link(i?line[i-1]:pad,line[i])}
-    const su=s*(.061+o.n*STEP),sto=pin(su,0,STO,null),ecu=pin(su+s*.013,0,ECU,raw,o.heads[k]);link(line[o.n-1],sto);link(ecu,sto);route([ecu,sto],48000,raw);
+  [0,1].forEach(k=>{const s=k?1:-1,line=[];for(let i=0;i<o.n;i++){line.push(pin(s*(o.gap+i*STEP),0,B,o.p1));link(i?line[i-1]:pad,line[i])}
+    const su=s*(o.gap+o.n*STEP),sto=pin(su,0,STO,null),ecu=pin(su+s*.013,0,ECU,raw,o.heads[k]);link(line[o.n-1],sto);link(ecu,sto);route([ecu,sto],48000,raw);
     line.forEach((f,i)=>{route([sto,...line.slice(i).reverse()],3000,raw);route([...line.slice(0,i+1).reverse(),pad],20,o.p1)});
     if(side[k]){route([sto,...[...line].reverse(),pad,...side.slice(0,k+1)],3000,raw);route([...side.slice(0,k+1).reverse(),pad],20,o.p1)}});
   return {CmdCtrLv:o.cc,Cmt:o.name,Diam:o.diam,L,P,Pln:o.planet,R}}
@@ -316,13 +320,31 @@ function factory(o){const [,,,A,PAD,STO]=PL[o.planet],P=[],L=[],R=[],need=P4[o.p
 const p4rate=t=>{const of=id=>t.P.filter(x=>x.S==id).length,p4=t.P.find(x=>ROLE[x.T]=='htf').S;return Math.min(of(p4),...P4[p4].slice(1).filter(x=>P3[x]).map(x=>of(x)*3/6))};
 const planetsWith=p1=>ORDER.filter(p=>PL[p][7].includes(P1[p1][1]));
 const fitsIn=(t,cc)=>{const u=use(t);return u.c<=CC[cc][0]&&u.p<=CC[cc][1]};
+// The player's system, if they picked one: {n: name, p: [{i: planet number, t: type, d: diameter}]}.
+// Colonies then go on its real planets. A spot is a planet type, or minus the planet number when there is a system.
+let SYS=null;
+const CODE={B:2016,G:13,I:12,L:2015,O:2014,P:2063,S:2017,T:11},readSys=(n,s)=>({n,p:[...s.matchAll(/([A-Z])(\d*)/g)].map((m,k)=>({i:k+1,t:CODE[m[1]],d:+m[2]})).filter(x=>x.t)});
+const roman=n=>[[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((s,[v,c])=>{while(n>=v){s+=c;n-=v}return s},'');
+const planetAt=s=>SYS.p.find(x=>x.i==-s),typeAt=s=>s<0?planetAt(s).t:s,sizeAt=s=>s<0?planetAt(s).d:DIAM[s],spotName=s=>PL[typeAt(s)][0]+(s<0?' '+roman(-s):'');
+const spots=(on,have)=>SYS?SYS.p.filter(x=>on.includes(x.t)&&have.includes(x.t)).map(x=>-x.i):on.filter(p=>have.includes(p));
+// Puts colonies on the least-used spot. On real planets it avoids ones too big to link up, then prefers smaller ones.
+function placer(have,cc,pick){const used={};return c=>{const l=spots(c.on,have),fit=s=>SYS&&c.kind!='hub'&&!fitsIn(ready(c.kind,c.id,s,cc),cc),n=s=>used[s]||0;
+  c.at=l.includes(pick(c.key))?pick(c.key):[...l].sort((a,b)=>fit(a)-fit(b)||n(a)-n(b)||(SYS?sizeAt(a)-sizeAt(b):0))[0];if(c.at)used[c.at]=n(c.at)+1;return c.at}}
+const settle=(cs,have,cc,pick)=>{const place=placer(have,cc,pick);[...cs].sort((a,b)=>spots(a.on,have).length-spots(b.on,have).length).forEach(place)};
+// Characters needed: six planets each, and one colony each on any one planet
+const pilots=cs=>{const n={};cs.forEach(c=>{if(c.at)n[c.at]=(n[c.at]||0)+1});return Math.max(Math.ceil(cs.length/6),...Object.values(n))};
+// Raws behind an item that no usable planet has
+const p1s=i=>P1[i]?[+i]:(P4[i]||P3[i]||P2[i]).slice(1).flatMap(p1s),lacks=(ids,have)=>[...new Set(ids.flatMap(p1s))].filter(x=>!planetsWith(x).some(p=>have.includes(p))).map(x=>P1[x][2]);
 // Largest version that fits the command center level
-function ready(kind,id,planet,cc){const diam=DIAM[planet],nm=PL[planet][0]+' ';let t;
+const READY=new Map();
+function ready(kind,id,spot,cc){const k=[kind,id,spot<0?spot+'/'+typeAt(spot):spot,sizeAt(spot),cc]+'';if(!READY.has(k)){if(READY.size>4000)READY.clear();READY.set(k,fitted(kind,id,spot,cc))}return READY.get(k)}
+function fitted(kind,id,spot,cc){const diam=sizeAt(spot),planet=typeAt(spot),nm=spotName(spot)+' ',gaps=spot<0?[.061,STEP]:[.061];let t;
   if(kind=='joiner')return joiner({p2:id,planet,cc,diam,name:nm+P2[id][0]+' - P1/P2'});
   if(kind=='factory'){let best=null;const min=P4[id].slice(1).filter(x=>P3[x]).length;
-    for(const [rows,plants,legs] of [[3,6,3],[3,3,3],[3,2,3],[2,3,3],[2,2,3],[2,1,3],[2,1,2],[1,1,3],[1,1,2]]){if(legs<min)continue;t=factory({p4:id,planet,cc,diam,rows,plants,legs,name:nm+P4[id][0]+' - P2/P3/P4'});if(fitsIn(t,cc)&&(!best||p4rate(t)>p4rate(best)))best=t}return best}
-  if(kind=='miner'){for(const n of [2,1])for(let h=20;h>=(n>1?4:2);h--)if(fitsIn(t=miner({p1:id,planet,n,cc,diam,heads:[Math.ceil(h/2),h>>1],name:nm+P1[id][0]+' - Raw/P1'}),cc))return t;return t}
-  for(const [n,a,b] of [[2,4,4],[2,4,3],[2,3,3],[2,3,2],[2,2,2],[1,4,4],[1,3,3],[1,2,2],[1,1,1]])if(fitsIn(t=build({p2:id,planet,n,gap:.061,ext:.013,heads:[a,b],cc,diam,name:nm+P2[id][0]+' - Raw/P1/P2'}),cc))break;return t}
+    for(const [rows,plants,legs] of [[3,6,3],[3,3,3],[3,2,3],[2,3,3],[2,2,3],[2,1,3],[2,1,2],[1,1,3],[1,1,2]]){if(legs<min)continue;t=factory({p4:id,planet,cc,diam,rows,plants,legs,name:nm+P4[id][0]+' - P2/P3/P4'});if(fitsIn(t,cc)&&(!best||p4rate(t)>p4rate(best)))best=t}return best||t}
+  // On a very big planet the stretched layout's links cost too much, so pull the colony in there
+  if(kind=='miner'){for(const n of [2,1])for(const gap of gaps)for(let h=20;h>=(n>1?4:2);h--)if(fitsIn(t=miner({p1:id,planet,n,gap,cc,diam,heads:[Math.ceil(h/2),h>>1],name:nm+P1[id][0]+' - Raw/P1'}),cc))return t;return t}
+  for(const [gap,n,a,b] of [[2,[[4,4],[4,3],[3,3],[3,2],[2,2]]],[1,[[4,4],[3,3],[2,2],[1,1]]]].flatMap(([n,l])=>gaps.flatMap(g=>l.map(h=>[g,n,...h]))))if(fitsIn(t=build({p2:id,planet,n,gap,ext:.013,heads:[a,b],cc,diam,name:nm+P2[id][0]+' - Raw/P1/P2'}),cc))break;return t}
 // Stand-in sizes, on the large side for each planet type, so that the power check is cautious
 const DIAM={2016:12000,13:80000,12:20000,2015:14000,2014:16000,2063:14000,2017:30000,11:14000};
 // Everything one P4 needs: [P3 group, [colonies]]
@@ -341,13 +363,13 @@ function project(mats,have,name,cc,pick=()=>0){
   for(const [i,q] of mats){if(P4[i]){add(p4,i,q);for(const x of P4[i].slice(1))P3[x]?P3[x].slice(1).forEach(y=>add(p2,y,q*20)):add(p1,x,q*40)}else if(P3[i]){add(p3,i,q);P3[i].slice(1).forEach(y=>add(p2,y,q*10/3))}else if(P2[i])add(p2,i,q);else add(p1,i,q)}
   const split=Object.keys(p2).filter(i=>!oneSpot(+i,have)).map(Number);for(const i of split)[1,2].forEach(k=>add(p1,P2[i][k],p2[i]*8));
   // Spread colonies over planet types: least-used type first, with the pickiest colonies placed first
-  const used={},place=c=>{const l=c.on.filter(p=>have.includes(p));c.at=l.includes(pick(c.key))?pick(c.key):[...l].sort((a,b)=>(used[a]||0)-(used[b]||0))[0];if(c.at)used[c.at]=(used[c.at]||0)+1;return c.at};
+  const place=placer(have,cc,pick);
   const mk=(kind,id,on,need)=>({key:(kind=='factory'?'f':kind[0])+id,kind,id,on,need}),fill=c=>{const {kind,id}=c,at=place(c);
     if(at){c.t=ready(kind,id,at,cc);const n=k=>c.t.P.filter(x=>ROLE[x.T]==k).length;c.day=kind=='factory'?p4rate(c.t)*24:kind=='miner'?n('bif')*960:n('aif')*120}};
   const supply=Object.keys(p2).map(Number).filter(i=>!split.includes(i)).map(i=>mk('colony',i,planetsFor(i),p2[i])),mines=Object.keys(p1).map(i=>mk('miner',+i,planetsWith(i),p1[i])),ends=Object.keys(p4).map(i=>mk('factory',+i,[2016,11],p4[i]));
-  const all=[...supply,...mines,...ends],open=c=>c.on.filter(p=>have.includes(p)).length;[...all].sort((a,b)=>open(a)-open(b)).forEach(fill);let runs=Math.min(...all.filter(c=>c.day).map(c=>c.day/c.need));if(!isFinite(runs))runs=0;
+  const all=[...supply,...mines,...ends],open=c=>spots(c.on,have).length;[...all].sort((a,b)=>open(a)-open(b)).forEach(fill);let runs=Math.min(...all.filter(c=>c.day).map(c=>c.day/c.need));if(!isFinite(runs))runs=0;
   const list=[];for(const i of split)for(let k=Math.ceil(runs*p2[i]/120-1e-9);k>0;k--)list.push(i);for(const i in p3)for(let k=Math.ceil(runs*p3[i]/72-1e-9);k>0;k--)list.push(+i);
-  let hub=null;if(list.length){hub={key:'hub',kind:'hub',id:0,on:ORDER,list};const at=place(hub);if(at)hub.t=finish({planet:at,list,cc,diam:DIAM[at],name:PL[at][0]+' '+name+' parts'})}
+  let hub=null;if(list.length){hub={key:'hub',kind:'hub',id:0,on:ORDER,list};const at=place(hub);if(at)hub.t=finish({planet:typeAt(at),list,cc,diam:sizeAt(at),name:spotName(at)+' '+name+' parts'})}
   return {supply,mines,ends,hub,split,runs,p2,p1,all:hub?[...all,hub]:all}}
 // Same spacing and number style as the game's own export
 function text(t){const v=(x,k)=>x===null?'null':typeof x=='string'?JSON.stringify(x):typeof x=='number'?(k=='Diam'&&Number.isInteger(x)?x+'.0':String(x)):Array.isArray(x)?'['+x.map(y=>v(y)).join(', ')+']':'{'+Object.keys(x).map(k=>JSON.stringify(k)+': '+v(x[k],k)).join(', ')+'}';return v(t)}
@@ -364,7 +386,7 @@ function check(t){const e=[],n=t.P.length,ok=i=>Number.isInteger(i)&&i>=1&&i<=n,
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),num=n=>Math.round(n).toLocaleString('en-US');
 const GAP={compact:STEP,stretched:.061},LS='raw-p2-v1';
-let S={p2:9836,planet:2063,n:2,lay:'stretched',h:[4,4],cc:5,diam:14000,ext:13,name:'',paste:'',view:'p4',p4:2869,have:[...ORDER],pick:{},cc4:5,sort:'price',sort2:'price',bp:'',buy:{},done:{}};
+let S={p2:9836,planet:2063,n:2,lay:'stretched',h:[4,4],cc:5,diam:14000,ext:13,name:'',paste:'',view:'p4',p4:2869,have:[...ORDER],pick:{},cc4:5,sort:'price',sort2:'price',bp:'',buy:{},done:{},sys:null,sp:{},spot:0};
 const opts=()=>({p2:S.p2,planet:S.planet,n:S.n,gap:GAP[S.lay],ext:S.ext/1000,heads:S.h,cc:S.cc,diam:S.diam,name:S.name||auto()});
 const auto=()=>`${PL[S.planet][0]} ${P2[S.p2][0]} - Raw/P1/P2`;
 const raws=id=>[1,2].map(i=>P1[P2[id][i]][2]);
@@ -395,40 +417,63 @@ function draw(svg,t,bare){
     if(b!==a&&label(b.p)!=label(a.p)&&b.y-ly[1]>=15&&label(b.p)!=lastR){tag(b,1);ly[1]=b.y;lastR=label(b.p)}}
   svg.innerHTML=s;return turn}
 let cur=null,read=null,made={};
-const live=c=>c.on.filter(p=>S.have.includes(p)),chosen=c=>live(c).includes(S.pick[c.key])?S.pick[c.key]:live(c)[0];
+// Planet picks are kept apart for each system
+const picks=()=>SYS?S.sp[SYS.n]??={}:S.pick;
+const live=c=>spots(c.on,S.have),chosen=c=>SYS?c.at:live(c).includes(S.pick[c.key])?S.pick[c.key]:live(c)[0];
 // Cards ticked as set up, kept separately for each P4 or blueprint
-const goal=()=>bpRow()?'b'+S.bp:'p'+S.p4,isDone=k=>!!S.done[goal()]?.includes(k);
+const goal=()=>(SYS?SYS.n+':':'')+(bpRow()?'b'+S.bp:'p'+S.p4),isDone=k=>!!S.done[goal()]?.includes(k);
 function card(c){const p=c.need||c.kind=='hub'?c.at:chosen(c),F=c.kind=='factory',U=c.kind=='hub',nm=U?'Finishing factory':F?(c.need?P4[c.id][0]+' factory':'P2 to P4 factory'):c.kind=='miner'?P1[c.id][0]:P2[c.id][0];
-  if(!p)return `<div class="card" style="background:#2a302c"><h4>${nm}</h4><p>Needs ${c.on.map(names).join(' or ')}, which you have switched off.</p></div>`;
+  if(!p)return `<div class="card" style="background:#2a302c"><h4>${nm}</h4><p>Needs ${c.on.map(names).join(' or ')}, which ${SYS&&!SYS.p.some(x=>c.on.includes(x.t))?SYS.n+' does not have':'you have switched off'}.</p></div>`;
   const t=made[c.key]=c.t||ready(c.kind,c.id,p,S.cc4),A=t.P.filter(x=>ROLE[x.T]=='aif').length,B=t.P.filter(x=>ROLE[x.T]=='bif').length;
   const rate=F?p4rate(t):0;
   const cnt=U?[...new Set(c.list)].map(i=>`${c.list.filter(x=>x==i).length} × ${item(i)}`):0;
   const sub=U?`Makes ${cnt.join(', ')}.<br>Load it with ${[...new Set(c.list.flatMap(i=>(P3[i]||P2[i]).slice(1)))].filter(i=>!c.list.includes(i)).map(item).join(', ')}`:F?`${A} P3 factories feeding ${t.P.filter(x=>ROLE[x.T]=='htf').length} P4 plants`:c.kind=='colony'?raws(c.id).join(' + '):c.kind=='miner'?'P1 from '+P1[c.id][2]:'P2 from '+[1,2].map(i=>P1[P2[c.id][i]][0]).join(' + ');
-  return `<div class="card${isDone(c.key)?' done':''}" style="background:${PL[p][1]}"><h4>${nm}</h4><label class="did"><input type="checkbox" name="did" value="${c.key}" data-at="${p}" aria-label="${nm} is set up"${isDone(c.key)?' checked':''}>Set up</label><svg data-map="${c.key}" aria-hidden="true"></svg><p>${sub}${U?'':'<br>'}${U?'':c.need?`Uses ${num(c.need*c.runs)} of ${num(c.day)} a day`:F?`Up to ${num(rate*24)} a day, using ${num(rate*20)} of each P2${P4[c.id].slice(1).some(x=>P1[x])?` and ${num(rate*40)} ${P1[P4[c.id].slice(1).find(x=>P1[x])][0]}`:''} an hour`:`Up to ${num((c.kind=='miner'?40*B:5*A)*24)} a day`}${c.kind!='miner'&&!F&&!U&&px?.p[c.id]?`<br>${jita(c.id)}`:''}</p><div class="seg" role="group" aria-label="Planet for ${nm}">${live(c).map(x=>`<label><input type="radio" name="k-${c.key}" data-key="${c.key}" value="${x}"${x==p?' checked':''}>${names(x)}</label>`).join('')}</div><div class="act"><button class="go" data-copy="${c.key}">Copy template</button>${c.kind=='colony'?`<button data-tune="${c.id}">Adjust</button>`:''}</div></div>`}
+  return `<div class="card${isDone(c.key)?' done':''}" style="background:${PL[typeAt(p)][1]}"><h4>${nm}</h4><label class="did"><input type="checkbox" name="did" value="${c.key}" data-at="${p}" aria-label="${nm} is set up"${isDone(c.key)?' checked':''}>Set up</label><svg data-map="${c.key}" aria-hidden="true"></svg><p>${sub}${U?'':'<br>'}${U?'':c.need?`Uses ${num(c.need*c.runs)} of ${num(c.day)} a day`:F?`Up to ${num(rate*24)} a day, using ${num(rate*20)} of each P2${P4[c.id].slice(1).some(x=>P1[x])?` and ${num(rate*40)} ${P1[P4[c.id].slice(1).find(x=>P1[x])][0]}`:''} an hour`:`Up to ${num((c.kind=='miner'?40*B:5*A)*24)} a day`}${c.kind!='miner'&&!F&&!U&&px?.p[c.id]?`<br>${jita(c.id)}`:''}</p><div class="seg" role="group" aria-label="Planet for ${nm}">${live(c).length>6?`<select name="k-${c.key}" data-key="${c.key}" aria-label="Planet for ${nm}">${live(c).map(x=>`<option value="${x}"${x==p?' selected':''}>${spotName(x)}</option>`).join('')}</select>`:live(c).map(x=>`<label><input type="radio" name="k-${c.key}" data-key="${c.key}" value="${x}"${x==p?' checked':''}>${spotName(x)}</label>`).join('')}</div>${fitsIn(t,S.cc4)?'':'<p style="grid-column:1/-1"><b>This planet is too big for command center level '+S.cc4+'.</b> Pick another one or raise the level.</p>'}<div class="act"><button class="go" data-copy="${c.key}">Copy template</button>${c.kind=='colony'?`<button data-tune="${c.id}" data-at="${p}">Adjust</button>`:''}</div></div>`}
 const bpRow=()=>BP.find(b=>b[0]==S.bp);
+const gone=()=>SYS?`${SYS.n} does not have, or you have switched off`:'you have switched off';
+const heads=cs=>{if(!SYS)return '';const n=pilots(cs);return ` In ${SYS.n} this takes ${n} character${n>1?'s':''} as laid out below, at six planets each.`};
+// The systems file is only fetched once someone starts looking for a system
+let LIST=null;const sysList=()=>LIST||=fetch('systems.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{LIST=null;throw e});
+const sysFind=(l,v)=>{v=v.trim().toUpperCase();if(!v)return[];const k=Object.keys(l),n=k.filter(x=>x.toUpperCase().startsWith(v)||/^\d/.test(v)&&x.startsWith('J'+v));return n.sort((a,b)=>a.length-b.length||(a<b?-1:1)).slice(0,12)};
+async function sysType(v,go){let l;try{l=await sysList()}catch{$('sysn').textContent='The system list did not load. Check your connection and try again.';return}
+  if($('sys').value!=v)return;const f=sysFind(l,v),hit=f.find(x=>x.toUpperCase()==v.trim().toUpperCase()||x=='J'+v.trim())||go&&f[0];
+  $('sysl').innerHTML=f.map(x=>`<option value="${esc(x)}">`).join('');
+  if(hit){if(hit!=SYS?.n)setSys(hit,l[hit]);if(go)$('sys').value=hit}else $('sysn').textContent=v.trim()&&!f.length?`No system called ${v.trim()} has planets.`:sysNote()}
+function setSys(n,code){SYS=n?readSys(n,code):null;S.sys=n?{n,s:code}:null;S.spot=0;S.have=SYS?ORDER.filter(t=>SYS.p.some(x=>x.t==t)):[...ORDER];sysBox();rank();allP2();S.view=='p4'?show4():show();save()}
+const sysNote=()=>!SYS?'Pick your system to see what you can make there. Leave it empty to use any planet type.':SYS.p.length?`${SYS.n} has ${SYS.p.length} planet${SYS.p.length>1?'s':''} you can build on.`:`${SYS.n} has no planets you can build on.`;
+const cant=ids=>{const l=lacks(ids,S.have);if(ids.some(i=>P4[i])&&!S.have.some(t=>HTP[t]))l.push('Barren or Temperate planet for the factory');return l};
+function sysBox(){if(SYS&&document.activeElement!=$('sys'))$('sys').value=SYS.n;$('sysx').hidden=!SYS;$('sysn').textContent=sysNote();
+  document.querySelectorAll('[name=have]').forEach(e=>{e.disabled=!!SYS&&!SYS.p.some(x=>x.t==e.value)});
+  $('sysp').innerHTML=SYS?SYS.p.map(x=>`<div style="background:${PL[x.t][1]}">${spotName(-x.i)}<small>${num(x.d)} km</small></div>`).join(''):'';canBox()}
+function canBox(){
+  document.querySelectorAll('#bp option').forEach(o=>{const b=BP.find(b=>b[0]==o.value);if(b){const l=SYS?cant(b[5].map(m=>m[0])):[];o.textContent=b[1]+(l.length?` (not in ${SYS.n})`:'')}});
+  if(!SYS||!SYS.p.length)return $('can').innerHTML='';
+  const row=(t,all,name)=>{const y=all.filter(i=>!cant([i]).length),n=all.filter(i=>cant([i]).length);return `<dt>${t}</dt><dd>${n.length?y.length?`${y.length} of ${all.length}: ${y.map(name).join(', ')}.`:'None.':`All ${all.length}.`}${n.length?` <span>Not here: ${n.map(i=>`${name(i)} (no ${cant([i]).join(', no ')})`).join('; ')}.</span>`:''}</dd>`};
+  const two=IDS.filter(i=>!cant([i]).length&&!planetsFor(i).some(p=>S.have.includes(p)));
+  $('can').innerHTML=(S.have.some(t=>HTP[t])?row('P4s',P4S,i=>P4[i][0]):'<dt>P4s</dt><dd>None. <span>A P4 factory needs a Barren or Temperate planet.</span></dd>')+row('P2s',IDS,i=>P2[i][0])+(two.length?`<dt></dt><dd><span>${two.map(i=>P2[i][0]).join(', ')} ${two.length>1?'need':'needs'} two planets here, because no single planet has both raws.</span></dd>`:'')+`<dt>PI-only items</dt><dd>${BP.slice(0,2).map(b=>{const l=cant(b[5].map(m=>m[0]));return b[1]+(l.length?` <span>(not here, no ${l.join(', no ')})</span>`:'')}).join(', ')}.</dd>`}
 function showBP(b){
   const f=document.activeElement?.dataset?.key&&[document.activeElement.name,document.activeElement.value],off=S.buy[b[0]]||[],mats=b[5].filter(m=>!off.includes(m[0]));
-  made={};const j=project(mats,S.have,b[1],S.cc4,k=>S.pick[k]);j.all.forEach(c=>c.runs=j.runs);
+  made={};const j=project(mats,S.have,b[1],S.cc4,k=>picks()[k]);j.all.forEach(c=>c.runs=j.runs);
   $('mats').innerHTML=b[5].map(([i,q])=>`<label><input type="checkbox" name="mat" value="${i}"${off.includes(i)?'':' checked'}>${q} × ${item(i)}</label>`).join('');
   const sec=(t,d,l)=>l.length?`<section class="g"><h3>${t} <span>${d}</span></h3><div class="cards">${l.map(card).join('')}</div></section>`:'',ends=[...(j.hub?[j.hub]:[]),...j.ends];
   $('tree').innerHTML=sec('P2 colonies','Raw to P2 on one planet each.',j.supply)+sec('P1 colonies',j.split.length?`No planet you can use has both raws for ${j.split.map(item).join(', ')}, so mine the P1s and join them in the finishing factory.`:'These P1s go straight into a P4.',j.mines)+sec('Factories','Haul everything above here.',ends);
   const n=j.all.length,miss=j.all.filter(c=>!c.at).length,made1=b[2]*j.runs,buy=[...b[5].filter(m=>off.includes(m[0])).map(m=>`${m[1]} × ${item(m[0])}`),...(b[6]?[`${b[6][1]} × ${b[6][0]}`]:[])];
-  $('t4').textContent=n?`${b[1]} needs ${n} planet${n>1?'s':''}`:`${b[1]}: buying everything`;
+  $('t4').textContent=n?`${b[1]} needs ${n} ${SYS?'colon'+(n>1?'ies':'y'):'planet'+(n>1?'s':'')}`:`${b[1]}: buying everything`;
   const rate=made1>=1?`up to ${num(made1)} ${b[1]} a day (${num(j.runs)==0?'under 1':num(j.runs)} blueprint run${Math.round(j.runs)==1?'':'s'})`:`one ${b[1]} every ${(1/made1).toFixed(1)} days`;
-  $('s4').textContent=(!n?'':miss?`${miss} of them ${miss>1?'need planets':'needs a planet'} you have switched off. `:`Fully supplied, that covers ${rate}. `)+(n>6?`A character can run six planets, so this takes at least ${Math.ceil(n/6)} characters unless you buy some parts. `:'')+(buy.length?`Per run, buy ${buy.join(', ')}. `:'')+(px?.p[b[0]]?`${jita(b[0])} each.`:'');
+  $('s4').textContent=(!n?'':miss?`${miss} of them ${miss>1?'need planets':'needs a planet'} ${gone()}. `:`Fully supplied, that covers ${rate}. `)+(SYS&&!miss?heads(j.all).trim()+' ':!SYS&&n>6?`A character can run six planets, so this takes at least ${Math.ceil(n/6)} characters unless you buy some parts. `:'')+(buy.length?`Per run, buy ${buy.join(', ')}. `:'')+(px?.p[b[0]]?`${jita(b[0])} each.`:'');
   const P=Object.entries(j.p2);if(px?.p[b[0]]&&!buy.length&&P.every(([i])=>px.p[i]))$('s4').textContent+=` One run makes ${isk(b[2]*px.p[b[0]][0])} of product at the buy price, from P2s that would sell for ${isk(P.reduce((a,[i,q])=>a+q*px.p[i][0],0))} on their own.`;
   paint();if(f)document.querySelector(`[name="${f[0]}"][value="${f[1]}"]`)?.focus();save()}
 function show4(){
   const B=bpRow();$('bp').value=B?S.bp:'';$('p4box').hidden=!!B;$('mk').hidden=!B;
   if(B){document.querySelectorAll('[name=have]').forEach(e=>e.checked=S.have.includes(+e.value));$('cc4').value=S.cc4;return showBP(B)}
   const f=document.activeElement?.dataset?.key&&[document.activeElement.name,document.activeElement.value];
-  const fac={key:'f'+S.p4,kind:'factory',id:S.p4,on:[2016,11]};made={};const g=plan(S.p4,S.have),all=g.flatMap(x=>x.items.flatMap(i=>i.parts||[i]));
+  const fac={key:'f'+S.p4,kind:'factory',id:S.p4,on:[2016,11]};made={};const g=plan(S.p4,S.have),all=g.flatMap(x=>x.items.flatMap(i=>i.parts||[i]));if(SYS)settle([...all,fac],S.have,S.cc4,k=>picks()[k]);
   document.querySelectorAll('[name=p4]').forEach(e=>e.checked=e.value==S.p4);document.querySelectorAll('[name=have]').forEach(e=>e.checked=S.have.includes(+e.value));$('cc4').value=S.cc4;
   $('tree').innerHTML=g.map(x=>`<section class="g"><h3>${x.p3?`${P3[x.p3][0]} <span>P3, 6 per P4. Uses 20 of each P2 below.</span>`:`${P1[x.p1][0]} <span>P1 that goes straight into the P4, 40 per P4.</span>`}</h3><div class="cards">${x.items.map(i=>i.split?`<div class="split"><p><b>${P2[i.split][0]}</b> needs two mining planets and a factory, because no planet ${planetsFor(i.split).length?'you can use ':''}has both ${raws(i.split).join(' and ')}.</p><div class="cards">${i.parts.map(card).join('')}</div></div>`:card(i)).join('')}</div></section>`).join('')+`<section class="g"><h3>${P4[S.p4][0]} <span>The P4. Drop everything above into this one factory.</span></h3><div class="cards">${card(fac)}</div></section>`;
   const p2s=g.flatMap(x=>x.p3?P3[x.p3].slice(1):[]),miss=all.filter(c=>!chosen(c)).length;
   const cap=Math.min(made[fac.key]?p4rate(made[fac.key])*24:Infinity,...all.filter(c=>made[c.key]).map(c=>{const n=k=>made[c.key].P.filter(x=>ROLE[x.T]==k).length;return c.kind=='miner'?40*n('bif')*24/40:5*n('aif')*24/20}));
   $('t4').textContent=`${P4[S.p4][0]} needs ${p2s.length} P2s`;
-  $('s4').textContent=miss?`${miss} of the ${all.length} colonies ${miss>1?'need planets':'needs a planet'} you have switched off.`:`${all.length} colonies supply one factory. With one of each, fully supplied, that is up to ${num(cap)} P4 a day.`;
+  $('s4').textContent=miss?`${miss} of the ${all.length} colonies ${miss>1?'need planets':'needs a planet'} ${gone()}.`:`${all.length} colonies supply one factory. With one of each, fully supplied, that is up to ${num(cap)} P4 a day.`+heads([...all,fac]);
   if(px&&p2s.every(i=>px.p[i]))$('s4').textContent+=` The P2s in one P4 would sell for ${isk(p2s.reduce((a,i)=>a+20*px.p[i][0],0))} on their own, and the P4 sells for ${isk(px.p[S.p4][0])}.`;
   paint();if(f)document.querySelector(`[name="${f[0]}"][value="${f[1]}"]`)?.focus();save()}
 // Prices: {at: ISO time, p: {id: [best buy, lowest sell]}, prev: the same from the refresh before}
@@ -445,12 +490,12 @@ function rank(){
   $('pn').textContent=px?`${S.sort=='price'?'The best price Jita buyers were offering for one.':'Jita buy price times 12 a day, divided by every planet it takes, factory included. That assumes full extraction, before taxes and hauling.'} Prices from ${new Date(px.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${px.prev?`, changes since ${new Date(px.prev.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`:''}${h>36?`, ${num(h/24)} days old. Paste fresh ones below.`:'.'}`:'No prices loaded yet. Pick a P4, or paste prices below.';
   const f=document.activeElement?.name=='p4';
   $('p4s').innerHTML=ids.map(i=>{const q=px?.p[i];
-    return `<label><input type="radio" name="p4" value="${i}"${i==S.p4?' checked':''}><b>${P4[i][0]}</b>${q?`<small>sell ${isk(q[1])}, ${crew(i)} planets${move(i)}</small><em>${isk(val(i))}</em><i style="width:${val(i)/top*100}%"></i>`:''}</label>`}).join('');
+    return `<label><input type="radio" name="p4" value="${i}"${i==S.p4?' checked':''}><b>${P4[i][0]}</b>${q?`<small>sell ${isk(q[1])}, ${SYS&&cant([i]).length?`not in ${SYS.n}`:crew(i)+(SYS?' colonies':' planets')}${move(i)}</small><em>${isk(val(i))}</em><i style="width:${val(i)/top*100}%"></i>`:''}</label>`}).join('');
   if(f)document.querySelector('[name=p4]:checked')?.focus()}
 function allP2(){const v=i=>px?.p[i]?.[0]||0,ids=S.sort2=='price'?[...IDS].sort((a,b)=>v(b)-v(a)):IDS;
   document.querySelectorAll('[name=sort2]').forEach(e=>e.checked=e.value==S.sort2);
   $('p2').innerHTML=[['Can be made on one planet',i=>planetsFor(i).length],['Need two planets',i=>!planetsFor(i).length]].map(([g,f])=>`<optgroup label="${g}">${ids.filter(f).map(i=>`<option value="${i}">${P2[i][0]}${px?.p[i]?`: buy ${isk(px.p[i][0])}, sell ${isk(px.p[i][1])}`:''}</option>`).join('')}</optgroup>`).join('');$('p2').value=S.p2;
-  $('all').innerHTML=ids.map(i=>`<button data-id="${i}"${i==S.p2?' class="on"':''}><b>${P2[i][0]}</b>${raws(i).join(' + ')}<br><span>${planetsFor(i).map(names).join(', ')||'No single planet'}${px?.p[i]?'<br>'+jita(i):''}</span></button>`).join('')}
+  $('all').innerHTML=ids.map(i=>`<button data-id="${i}"${i==S.p2?' class="on"':''}><b>${P2[i][0]}</b>${raws(i).join(' + ')}<br><span>${SYS?spots(planetsFor(i),S.have).map(spotName).join(', ')||(cant([i]).length?'Not in '+SYS.n:'No single planet here'):planetsFor(i).map(names).join(', ')||'No single planet'}${px?.p[i]?'<br>'+jita(i):''}</span></button>`).join('')}
 function pasted(v){let d;try{d=JSON.parse(v)}catch{return null}const p={};for(const i of P4S){const b=+d?.[i]?.buy?.max,l=+d?.[i]?.sell?.min;if(!(b>0)||!(l>0))return null;p[i]=[b,l]}for(const i of [...IDS,...BP.slice(0,2).map(b=>b[0])]){const b=+d[i]?.buy?.max,l=+d[i]?.sell?.min;if(b>0&&l>0)p[i]=[b,l]}return{at:new Date().toISOString(),p}}
 // On its own website the page asks Fuzzwork for prices itself. Its answers are cached for five minutes there.
 async function live4(){try{const r=await fetch(document.querySelector('#p4box details a').href,{signal:AbortSignal.timeout(20000)}),d=r.ok&&pasted(await r.text());if(!d)return;
@@ -464,11 +509,12 @@ function paint(){document.querySelectorAll('[data-map]').forEach(e=>draw(e,made[
 function view(){for(const [i,v] of [['v4','p4'],['v2','p2']])$(i).hidden=S.view!=v;document.querySelectorAll('[name=view]').forEach(e=>e.checked=e.value==S.view);S.view=='p4'?show4():(show(),reader())}
 async function clip(t){try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}}
 function show(){
-  const can=planetsFor(S.p2);if(can.length&&!can.includes(S.planet))S.planet=can[0];
+  const can=planetsFor(S.p2),here=SYS?spots(can,ORDER):[];if(can.length&&!can.includes(S.planet))S.planet=can[0];
+  if(here.length&&!here.includes(S.spot)){S.spot=[...here].sort((a,b)=>sizeAt(a)-sizeAt(b))[0];S.planet=typeAt(S.spot);S.diam=sizeAt(S.spot)}
   const ok=can.length>0,[r0,r1]=raws(S.p2);
   $('p2').value=S.p2;
-  $('planets').innerHTML=can.map(p=>`<label><input type="radio" name="pl" value="${p}"${p==S.planet?' checked':''}>${names(p)}</label>`).join('');
-  $('no').textContent=ok?'':`No single planet has both ${r0} and ${r1}, so ${P2[S.p2][0]} can't go from raw to P2 in one colony. ${r0}: ${ORDER.filter(p=>PL[p][7].includes(P1[P2[S.p2][1]][1])).map(names).join(', ')}. ${r1}: ${ORDER.filter(p=>PL[p][7].includes(P1[P2[S.p2][2]][1])).map(names).join(', ')}.`;
+  $('planets').innerHTML=(here.length?here:can).map(p=>`<label><input type="radio" name="pl" value="${p}"${p==(here.length?S.spot:S.planet)?' checked':''}>${spotName(p)}</label>`).join('');
+  $('no').textContent=ok?SYS&&!here.length?`${SYS.n} has no planet with both raws. These are the planet types that do.`:'':`No single planet has both ${r0} and ${r1}, so ${P2[S.p2][0]} can't go from raw to P2 in one colony. ${r0}: ${ORDER.filter(p=>PL[p][7].includes(P1[P2[S.p2][1]][1])).map(names).join(', ')}. ${r1}: ${ORDER.filter(p=>PL[p][7].includes(P1[P2[S.p2][2]][1])).map(names).join(', ')}.`;
   for(const [n,v] of [['ch',S.n],['ly',S.lay]])document.querySelectorAll(`[name=${n}]`).forEach(e=>e.checked=e.value==v);
   $('l0').textContent=r0+' heads';$('l1').textContent=r1+' heads';
   const put=(i,v)=>{if(document.activeElement!==$(i))$(i).value=v};
@@ -476,7 +522,7 @@ function show(){
   $('extv').textContent=num(S.ext/1000*S.diam/2)+' km';
   document.querySelectorAll('#all button').forEach(b=>b.classList.toggle('on',b.dataset.id==S.p2));
   $('copy').disabled=!ok;$('fit').disabled=!ok;$('map').style.background=ok?PL[S.planet][1]:'var(--up)';
-  $('mt').textContent=ok?`${names(S.planet)}, ${P2[S.p2][0]}`:P2[S.p2][0];
+  $('mt').textContent=ok?`${here.length&&typeAt(S.spot)==S.planet?spotName(S.spot):names(S.planet)}, ${P2[S.p2][0]}`:P2[S.p2][0];
   if(!ok){cur=null;$('ms').textContent='Not possible on one planet';$('svg').innerHTML='';$('json').value='';$('nums').innerHTML='';$('over').textContent='';for(const i of['pw','cp'])$(i).textContent='';for(const i of['pb','cb'])$(i).firstChild.style.width=0;return save()}
   cur=build(opts());const u=use(cur),[mc,mp]=CC[S.cc];
   $('ms').textContent=`${cur.P.length} structures plus your command center`;
@@ -500,7 +546,7 @@ $('have').innerHTML=ORDER.map(i=>`<label><input type="checkbox" name="have" valu
 $('cc4').innerHTML=[5,4,3,2].map(i=>`<option>${i}</option>`).join('');
 $('tree').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.copy){const ok=await clip(text(made[b.dataset.copy]));b.textContent=ok?'Copied':'Copy was blocked';setTimeout(()=>b.textContent='Copy template',1800)}
-  else{const id=+b.dataset.tune,t=made['c'+id];Object.assign(S,{view:'p2',p2:id,planet:t.Pln,n:t.P.filter(x=>ROLE[x.T]=='aif').length,lay:'stretched',h:t.P.filter(x=>x.H).map(x=>x.H),cc:t.CmdCtrLv,diam:t.Diam,ext:13,name:''});view();scrollTo(0,0)}};
+  else{const id=+b.dataset.tune,t=made['c'+id];Object.assign(S,{view:'p2',p2:id,planet:t.Pln,n:t.P.filter(x=>ROLE[x.T]=='aif').length,lay:'stretched',h:t.P.filter(x=>x.H).map(x=>x.H),cc:t.CmdCtrLv,diam:t.Diam,ext:13,name:'',spot:SYS?+b.dataset.at:0});view();scrollTo(0,0)}};
 $('chains').innerHTML=[1,2,3].map(n=>`<label><input type="radio" name="ch" value="${n}">${n*2} basic, ${n} advanced</label>`).join('');
 $('lay').innerHTML=[['compact','Compact'],['stretched','Stretched towards deposits']].map(([v,l])=>`<label><input type="radio" name="ly" value="${v}">${l}</label>`).join('');
 $('cc').innerHTML=CC.map((_,i)=>`<option>${i}</option>`).join('');
@@ -508,18 +554,21 @@ allP2();
 $('key').innerHTML=[['CmdCtrLv','Command center level, 0 to 5.'],['Cmt','The template name.'],['Diam','Planet diameter in km. It sets how long the links are, so what they cost.'],['Pln','Planet type id, such as 2063 for plasma or 2016 for barren.'],['P','The structures, in order. T is the structure type, S is what it extracts or makes (null for storage and launchpads), H is the number of extractor heads. La and Lo are its position in radians, with La measured down from the north pole.'],['L','The links. S and D are the two ends, counted from 1 in the P list. Lv is the link upgrade level.'],['R','The routes. P is the path through the structures, T is the item and Q is the amount per cycle: 3,000 raw into a basic factory, 20 P1 out, 40 of each P1 into an advanced factory, 5 P2 out.']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
 const clamp=(v,a,b,d)=>v!==''&&Number.isFinite(+v)?Math.min(b,Math.max(a,+v)):d;
 document.addEventListener('input',e=>{const t=e.target,v=t.value;
+  if(t.id=='sys')return sysType(v);
   if(t.id=='bp'){S.bp=v;return show4()}
-  if(t.name=='did'){const g=goal(),o=(S.done[g]||[]).filter(k=>k!=v);S.done[g]=t.checked?[...o,v]:o;if(t.checked)S.pick[v]=+t.dataset.at;t.closest('.card').classList.toggle('done',t.checked);return save()}
+  if(t.name=='did'){const g=goal(),o=(S.done[g]||[]).filter(k=>k!=v);S.done[g]=t.checked?[...o,v]:o;if(t.checked)picks()[v]=+t.dataset.at;t.closest('.card').classList.toggle('done',t.checked);return save()}
   if(t.name=='mat'){const o=S.buy[S.bp]||[];S.buy[S.bp]=t.checked?o.filter(x=>x!=v):[...o,+v];show4();document.querySelector(`[name=mat][value="${v}"]`)?.focus();return}
   if(t.name=='sort'){S.sort=v;rank();return save()}
   if(t.name=='sort2'){S.sort2=v;allP2();return save()}
   if(t.id=='px'){const d=v.trim()&&pasted(v);if(d){take(d);try{localStorage.setItem(PK,JSON.stringify(d))}catch{}t.value=''}$('pxs').textContent=d?'Ranking updated.':v.trim()?'That does not look like the price data. Copy the whole page and try again.':'';return}
   if(t.name=='view'){S.view=v;return view()}
-  if(t.name=='p4'||t.name=='have'||t.id=='cc4'||t.dataset.key){if(t.name=='p4')S.p4=+v;else if(t.name=='have')S.have=ORDER.filter(p=>p==v?t.checked:S.have.includes(p)),rank();else if(t.id=='cc4')S.cc4=+v;else S.pick[t.dataset.key]=+v;return show4()}
-  if(t.id=='p2')S.p2=+v;else if(t.name=='pl')S.planet=+v;else if(t.name=='ch')S.n=+v;else if(t.name=='ly')S.lay=v;
+  if(t.name=='p4'||t.name=='have'||t.id=='cc4'||t.dataset.key){if(t.name=='p4')S.p4=+v;else if(t.name=='have')S.have=ORDER.filter(p=>p==v?t.checked:S.have.includes(p)),rank(),allP2(),canBox();else if(t.id=='cc4')S.cc4=+v;else picks()[t.dataset.key]=+v;return show4()}
+  if(t.id=='p2')S.p2=+v;else if(t.name=='pl'){if(+v<0){S.spot=+v;S.planet=typeAt(+v);S.diam=sizeAt(+v)}else S.planet=+v}else if(t.name=='ch')S.n=+v;else if(t.name=='ly')S.lay=v;
   else if(t.id=='h0'||t.id=='h1')S.h[+t.id[1]]=Math.round(clamp(v,0,10,0));else if(t.id=='cc')S.cc=+v;else if(t.id=='diam')S.diam=clamp(v,1000,300000,S.diam);else if(t.id=='ext')S.ext=+v;else if(t.id=='name')S.name=v;
   else if(t.id=='paste'){S.paste=v;save();return reader()}else return;
   $('said').textContent='';show()});
+$('sys').onfocus=()=>{sysList().catch(()=>{})};$('sys').onkeydown=e=>{if(e.key=='Enter')sysType(e.target.value,1)};
+$('sysx').onclick=()=>{$('sys').value='';setSys();$('sys').focus()};
 document.addEventListener('change',e=>{if(['h0','h1','diam'].includes(e.target.id)){e.target.blur();show()}});
 $('all').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.p2=+b.dataset.id;show();$('p2').scrollIntoView({block:'center'});$('p2').focus({preventScroll:true})};
 $('fit').onclick=()=>{S.h=[0,0];const fits=()=>{const u=use(build(opts()));return u.p<=CC[S.cc][1]&&u.c<=CC[S.cc][0]};for(let i=0;i<20;i++){const k=i%2;S.h[k]++;if(!fits()){S.h[k]--;break}}show()};
@@ -530,6 +579,6 @@ const rain=()=>{const c=$('rain'),w=c.clientWidth,h=c.clientHeight,d=devicePixel
   let n=7;const rnd=()=>(n=n*16807%2147483647)/2147483647,abc='01234789ACDEFHKLPZ:=*+<>ｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ';
   for(let x=4;x<w;x+=18){const end=rnd()*h*1.4,len=4+rnd()*9;for(let i=0;i<len;i++){g.globalAlpha=1-i/len;g.fillText(abc[rnd()*abc.length|0],x,end-i*17)}}};
 const rainO=new ResizeObserver(rain);rainO.observe($('rain'));
-const start=d=>{let o=d;if(!o?.p2)try{o=JSON.parse(localStorage.getItem(LS))}catch{}if(o&&P2[o.p2]&&PL[o.planet]&&Array.isArray(o.h))S={...S,...o};if(!P4[S.p4])S.p4=2869;if(!Array.isArray(S.have))S.have=[...ORDER];if(!S.pick)S.pick={};if(!S.buy||typeof S.buy!='object')S.buy={};if(!S.done||typeof S.done!='object')S.done={};rank();allP2();view();prices()};
+const start=d=>{let o=d;if(!o?.p2)try{o=JSON.parse(localStorage.getItem(LS))}catch{}if(o&&P2[o.p2]&&PL[o.planet]&&Array.isArray(o.h))S={...S,...o};if(!P4[S.p4])S.p4=2869;if(!Array.isArray(S.have))S.have=[...ORDER];if(!S.pick)S.pick={};if(!S.sp||typeof S.sp!='object')S.sp={};if(S.sys?.n&&S.sys.s)SYS=readSys(S.sys.n,S.sys.s);sysBox();if(!S.buy||typeof S.buy!='object')S.buy={};if(!S.done||typeof S.done!='object')S.done={};rank();allP2();view();prices()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
 }</script></body></html>
