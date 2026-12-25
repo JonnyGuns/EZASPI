@@ -76,6 +76,10 @@ select,input[type=text],input[type=number],textarea{border-radius:var(--r);backg
 .card .act{margin-bottom:3px}.card.done{box-shadow:none}
 .bar{border-radius:7px;background:#101411;box-shadow:inset 0 2px 3px #0008;overflow:hidden}.bar i{border-radius:7px;background-image:linear-gradient(#ffffff2b,#ffffff00 60%)}
 .did input{border-radius:4px}.nums div{padding:12px 14px;border-radius:10px;background:var(--up);box-shadow:inset 0 1px 0 #ffffff12,0 3px 8px #0005}
+/* What a system can't make: raised matte red lettering */
+.no:empty{display:none}.no strong,.no b,.red{color:#e0655c;font-weight:650;text-shadow:0 1px 0 #7d2822,0 2px 0 #561a16,0 3px 5px #000a}
+.no strong{display:block;font-size:21px;line-height:1.3}.no b{font-size:18px}.no small{font-size:15px;color:var(--dim)}#can .no{margin:6px 0 8px}
+.no ul{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:4px 18px}.no li{margin:0;line-height:1.35}#can dd:has(.no){max-width:none}.rank small .red{font-size:14px}
 @media(prefers-reduced-motion:reduce){button,.seg label,.rank label{transition:none!important}}
 </style></head><body>
 <header><canvas id="rain" aria-hidden="true"></canvas><h1>EZASPI</h1><p class="dim">Planetary industry templates for EVE Online. Pick your system to see what its planets can make, then copy a ready-made template for every colony and factory.</p>
@@ -91,7 +95,7 @@ select,input[type=text],input[type=number],textarea{border-radius:var(--r);backg
 <details><summary>Get this minute's prices yourself</summary><p>Open the <a href="https://market.fuzzwork.co.uk/aggregates/?station=60003760&amp;types=2867,2868,2869,2870,2871,2872,2875,2876,44,2312,2317,2319,2321,2327,2328,2329,2463,3689,3691,3693,3695,3697,3725,3775,3828,9830,9832,9836,9838,9840,9842,15317,28668,56733">Jita price data from Fuzzwork</a>, select all, copy, and paste it here. It updates the ranking in this browser only.</p><textarea id="px" rows="2" aria-label="Paste price data"></textarea><p id="pxs" role="status"></p></details></fieldset>
 <div class="pair"><fieldset><legend>Planets you can use</legend><div class="seg" id="have"></div></fieldset>
 <div><label class="t" for="cc4">Command center level</label><select id="cc4"></select></div></div>
-<h2 id="t4"></h2><p id="s4"></p><fieldset id="mk" style="margin:0"><legend>Materials to make yourself. Switch off anything you would rather buy.</legend><div class="seg" id="mats"></div></fieldset></section><div id="tree"></div>
+<h2 id="t4"></h2><p id="n4" class="no" role="status"></p><p id="s4"></p><fieldset id="mk" style="margin:0"><legend>Materials to make yourself. Switch off anything you would rather buy.</legend><div class="seg" id="mats"></div></fieldset></section><div id="tree"></div>
 <section class="out"><h2>What happens next</h2><ol><li>In EVE, place a command center on the planet named on the card, then use Open Templates, Import &amp; Export, and Load from clipboard.</li><li>Place each extractor's heads on hot spots and install a program. A template can't store where heads go.</li><li>Haul everything to the factory planet's launchpad. A P2 to P4 factory has two: load the one at the P3 end, and collect finished P4s from the other. P4 plants only fit on Barren or Temperate.</li></ol></section></main>
 <div id="v2">
 <section class="work"><div>
@@ -450,6 +454,7 @@ function card(c){const p=c.need||c.kind=='hub'?c.at:chosen(c),F=c.kind=='factory
   return `<div class="card${isDone(c.key)?' done':''}" style="background:${PL[typeAt(p)][1]}"><h4>${nm}</h4><label class="did"><input type="checkbox" name="did" value="${c.key}" data-at="${p}" aria-label="${nm} is set up"${isDone(c.key)?' checked':''}>Set up</label><svg data-map="${c.key}" aria-hidden="true"></svg><p>${sub}${U?'':'<br>'}${U?'':c.need?`Uses ${num(c.need*c.runs)} of ${num(c.day)} a day`:F?`Up to ${num(rate*24)} a day, using ${num(rate*20)} of each P2${P4[c.id].slice(1).some(x=>P1[x])?` and ${num(rate*40)} ${P1[P4[c.id].slice(1).find(x=>P1[x])][0]}`:''} an hour`:`Up to ${num((c.kind=='miner'?40*B:5*A)*24)} a day`}${c.kind!='miner'&&!F&&!U&&px?.p[c.id]?`<br>${jita(c.id)}`:''}</p><div class="seg" role="group" aria-label="Planet for ${nm}">${live(c).length>6?`<select name="k-${c.key}" data-key="${c.key}" aria-label="Planet for ${nm}">${live(c).map(x=>`<option value="${x}"${x==p?' selected':''}>${spotName(x)}</option>`).join('')}</select>`:live(c).map(x=>`<label><input type="radio" name="k-${c.key}" data-key="${c.key}" value="${x}"${x==p?' checked':''}>${spotName(x)}</label>`).join('')}</div>${fitsIn(t,S.cc4)?'':'<p style="grid-column:1/-1"><b>This planet is too big for command center level '+S.cc4+'.</b> Pick another one or raise the level.</p>'}<div class="act"><button class="go" data-copy="${c.key}">Copy template</button>${c.kind=='colony'?`<button data-tune="${c.id}" data-at="${p}">Adjust</button>`:''}</div></div>`}
 const bpRow=()=>BP.find(b=>b[0]==S.bp);
 const gone=()=>SYS?`${SYS.n} does not have, or you have switched off`:'you have switched off';
+const nope=(n,ids)=>{const l=SYS?cant(ids):[];$('n4').innerHTML=l.length?`<strong>You cannot make ${esc(n)} in ${esc(SYS.n)}</strong> <small>no ${l.join(', no ')}</small>`:''};
 const heads=cs=>{if(!SYS)return '';const n=pilots(cs);return ` In ${SYS.n} this takes ${n} character${n>1?'s':''} as laid out below, at six planets each.`};
 // The systems file is only fetched once someone starts looking for a system
 let LIST=null;const sysList=()=>LIST||=fetch('systems.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{LIST=null;throw e});
@@ -467,9 +472,11 @@ function sysBox(){if(SYS&&document.activeElement!=$('sys'))$('sys').value=SYS.n;
 function canBox(){
   document.querySelectorAll('#bp option').forEach(o=>{const b=BP.find(b=>b[0]==o.value);if(b){const l=SYS?cant(b[5].map(m=>m[0])):[];o.textContent=b[1]+(l.length?` (not in ${SYS.n})`:'')}});
   if(!SYS||!SYS.p.length)return $('can').innerHTML='';
-  const row=(t,all,name)=>{const y=all.filter(i=>!cant([i]).length),n=all.filter(i=>cant([i]).length);return `<dt>${t}</dt><dd>${n.length?y.length?`${y.length} of ${all.length}: ${y.map(name).join(', ')}.`:'None.':`All ${all.length}.`}${n.length?` <span>Not here: ${n.map(i=>`${name(i)} (no ${cant([i]).join(', no ')})`).join('; ')}.</span>`:''}</dd>`};
+  const bad=l=>`<div class="no"><strong>You cannot make</strong><ul>${l.map(([n,w])=>`<li><b>${n}</b>${w?` <small>${w}</small>`:''}</li>`).join('')}</ul></div>`,why=l=>'no '+l.join(', no ');
+  const row=(t,all,name)=>{const y=all.filter(i=>!cant([i]).length),n=all.filter(i=>cant([i]).length);return `<dt>${t}</dt><dd>${n.length?y.length?`${y.length} of ${all.length}: ${y.map(name).join(', ')}.`:'':`All ${all.length}.`}${n.length?bad(n.map(i=>[name(i),why(cant([i]))])):''}</dd>`};
+  const items=BP.slice(0,2).map(b=>[b[1],cant(b[5].map(m=>m[0]))]),yes=items.filter(x=>!x[1].length),nope=items.filter(x=>x[1].length);
   const two=IDS.filter(i=>!cant([i]).length&&!planetsFor(i).some(p=>S.have.includes(p)));
-  $('can').innerHTML=(S.have.some(t=>HTP[t])?row('P4s',P4S,i=>P4[i][0]):'<dt>P4s</dt><dd>None. <span>A P4 factory needs a Barren or Temperate planet.</span></dd>')+row('P2s',IDS,i=>P2[i][0])+(two.length?`<dt></dt><dd><span>${two.map(i=>P2[i][0]).join(', ')} ${two.length>1?'need':'needs'} two planets here, because no single planet has both raws.</span></dd>`:'')+`<dt>PI-only items</dt><dd>${BP.slice(0,2).map(b=>{const l=cant(b[5].map(m=>m[0]));return b[1]+(l.length?` <span>(not here, no ${l.join(', no ')})</span>`:'')}).join(', ')}.</dd>`}
+  $('can').innerHTML=(S.have.some(t=>HTP[t])?row('P4s',P4S,i=>P4[i][0]):`<dt>P4s</dt><dd>${bad([['Any P4','a P4 factory needs a Barren or Temperate planet']])}</dd>`)+row('P2s',IDS,i=>P2[i][0])+(two.length?`<dt></dt><dd><span>${two.map(i=>P2[i][0]).join(', ')} ${two.length>1?'need':'needs'} two planets here, because no single planet has both raws.</span></dd>`:'')+`<dt>PI-only items</dt><dd>${yes.length?yes.map(x=>x[0]).join(', ')+'.':''}${nope.length?bad(nope.map(x=>[x[0],why(x[1])])):''}</dd>`}
 function showBP(b){
   const f=document.activeElement?.dataset?.key&&[document.activeElement.name,document.activeElement.value],off=S.buy[b[0]]||[],mats=b[5].filter(m=>!off.includes(m[0]));
   made={};const j=project(mats,S.have,b[1],S.cc4,k=>picks()[k]);j.all.forEach(c=>c.runs=j.runs);
@@ -478,6 +485,7 @@ function showBP(b){
   $('tree').innerHTML=sec('P2 colonies','Raw to P2 on one planet each.',j.supply)+sec('P1 colonies',j.split.length?`No planet you can use has both raws for ${j.split.map(item).join(', ')}, so mine the P1s and join them in the finishing factory.`:'These P1s go straight into a P4.',j.mines)+sec('Factories','Haul everything above here.',ends);
   const n=j.all.length,miss=j.all.filter(c=>!c.at).length,made1=b[2]*j.runs,buy=[...b[5].filter(m=>off.includes(m[0])).map(m=>`${m[1]} × ${item(m[0])}`),...(b[6]?[`${b[6][1]} × ${b[6][0]}`]:[])];
   $('t4').textContent=n?`${b[1]} needs ${n} ${SYS?'colon'+(n>1?'ies':'y'):'planet'+(n>1?'s':'')}`:`${b[1]}: buying everything`;
+  nope(b[1],mats.map(m=>m[0]));
   const rate=made1>=1?`up to ${num(made1)} ${b[1]} a day (${num(j.runs)==0?'under 1':num(j.runs)} blueprint run${Math.round(j.runs)==1?'':'s'})`:`one ${b[1]} every ${(1/made1).toFixed(1)} days`;
   $('s4').textContent=(!n?'':miss?`${miss} of them ${miss>1?'need planets':'needs a planet'} ${gone()}. `:`Fully supplied, that covers ${rate}. `)+(SYS&&!miss?heads(j.all).trim()+' ':!SYS&&n>6?`A character can run six planets, so this takes at least ${Math.ceil(n/6)} characters unless you buy some parts. `:'')+(buy.length?`Per run, buy ${buy.join(', ')}. `:'')+(px?.p[b[0]]?`${jita(b[0])} each.`:'');
   const P=Object.entries(j.p2);if(px?.p[b[0]]&&!buy.length&&P.every(([i])=>px.p[i]))$('s4').textContent+=` One run makes ${isk(b[2]*px.p[b[0]][0])} of product at the buy price, from P2s that would sell for ${isk(P.reduce((a,[i,q])=>a+q*px.p[i][0],0))} on their own.`;
@@ -491,7 +499,7 @@ function show4(){
   $('tree').innerHTML=g.map(x=>`<section class="g"><h3>${x.p3?`${P3[x.p3][0]} <span>P3, 6 per P4. Uses 20 of each P2 below.</span>`:`${P1[x.p1][0]} <span>P1 that goes straight into the P4, 40 per P4.</span>`}</h3><div class="cards">${x.items.map(i=>i.split?`<div class="split"><p><b>${P2[i.split][0]}</b> needs two mining planets and a factory, because no planet ${planetsFor(i.split).length?'you can use ':''}has both ${raws(i.split).join(' and ')}.</p><div class="cards">${i.parts.map(card).join('')}</div></div>`:card(i)).join('')}</div></section>`).join('')+`<section class="g"><h3>${P4[S.p4][0]} <span>The P4. Drop everything above into this one factory.</span></h3><div class="cards">${card(fac)}</div></section>`;
   const p2s=g.flatMap(x=>x.p3?P3[x.p3].slice(1):[]),miss=all.filter(c=>!chosen(c)).length;
   const cap=Math.min(made[fac.key]?p4rate(made[fac.key])*24:Infinity,...all.filter(c=>made[c.key]).map(c=>{const n=k=>made[c.key].P.filter(x=>ROLE[x.T]==k).length;return c.kind=='miner'?40*n('bif')*24/40:5*n('aif')*24/20}));
-  $('t4').textContent=`${P4[S.p4][0]} needs ${p2s.length} P2s`;
+  $('t4').textContent=`${P4[S.p4][0]} needs ${p2s.length} P2s`;nope(P4[S.p4][0],[S.p4]);
   $('s4').textContent=miss?`${miss} of the ${all.length} colonies ${miss>1?'need planets':'needs a planet'} ${gone()}.`:`${all.length} colonies supply one factory. With one of each, fully supplied, that is up to ${num(cap)} P4 a day.`+heads([...all,fac]);
   if(px&&p2s.every(i=>px.p[i]))$('s4').textContent+=` The P2s in one P4 would sell for ${isk(p2s.reduce((a,i)=>a+20*px.p[i][0],0))} on their own, and the P4 sells for ${isk(px.p[S.p4][0])}.`;
   paint();if(f)document.querySelector(`[name="${f[0]}"][value="${f[1]}"]`)?.focus();save()}
@@ -509,7 +517,7 @@ function rank(){
   $('pn').textContent=px?`${S.sort=='price'?'The best price Jita buyers were offering for one.':'Jita buy price times 12 a day, divided by every planet it takes, factory included. That assumes full extraction, before taxes and hauling.'} Prices from ${new Date(px.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${px.prev?`, changes since ${new Date(px.prev.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`:''}${h>36?`, ${num(h/24)} days old. Paste fresh ones below.`:'.'}`:'No prices loaded yet. Pick a P4, or paste prices below.';
   const f=document.activeElement?.name=='p4';
   $('p4s').innerHTML=ids.map(i=>{const q=px?.p[i];
-    return `<label><input type="radio" name="p4" value="${i}"${i==S.p4?' checked':''}><b>${P4[i][0]}</b>${q?`<small>sell ${isk(q[1])}, ${SYS&&cant([i]).length?`not in ${SYS.n}`:crew(i)+(SYS?' colonies':' planets')}${move(i)}</small><em>${isk(val(i))}</em><i style="width:${val(i)/top*100}%"></i>`:''}</label>`}).join('');
+    return `<label><input type="radio" name="p4" value="${i}"${i==S.p4?' checked':''}><b>${P4[i][0]}</b>${q?`<small>sell ${isk(q[1])}, ${SYS&&cant([i]).length?`<b class="red">not in ${SYS.n}</b>`:crew(i)+(SYS?' colonies':' planets')}${move(i)}</small><em>${isk(val(i))}</em><i style="width:${val(i)/top*100}%"></i>`:''}</label>`}).join('');
   if(f)document.querySelector('[name=p4]:checked')?.focus()}
 function allP2(){const v=i=>px?.p[i]?.[0]||0,ids=S.sort2=='price'?[...IDS].sort((a,b)=>v(b)-v(a)):IDS;
   document.querySelectorAll('[name=sort2]').forEach(e=>e.checked=e.value==S.sort2);
