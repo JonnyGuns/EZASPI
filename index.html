@@ -5,7 +5,7 @@
 <meta name="claude:search" content="A planetary interaction template maker for EVE Online. Choose a P4, or a blueprint such as Nanite Repair Paste, to get a ready-made template for every colony and factory behind it, or pick a P2 and a planet and set extractor heads, command center level and layout, then copy the template into the game. Ranks the eight P4s by Jita market price and by ISK per colony, and shows prices for all 24 P2s. Dark page with colony maps drawn on planet-coloured panels. Also reads and explains a pasted template. PI planner, PI colony builder.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;650&family=Share+Tech+Mono&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#141715;--up:#1d221f;--ink:#cbd8cd;--dim:#8ea193;--line:#364139;--green:#6fae80;--pick:#2c5239;--hot:#c4668a;--teal:#62bdb6;--bif:#d9964a;--aif:#d9c25a;--sto:#6ea3d0;--pl:#6b4426;--code:"Share Tech Mono",Consolas,monospace}
+:root{color-scheme:dark;--bg:#141715;--up:#1d221f;--ink:#cbd8cd;--dim:#8ea193;--line:#364139;--green:#6fae80;--lit:#8fe0a5;--pick:#2c5239;--hot:#c4668a;--teal:#62bdb6;--bif:#d9964a;--aif:#d9c25a;--sto:#6ea3d0;--pl:#6b4426;--code:"Share Tech Mono",Consolas,monospace}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
 header,section{padding:clamp(20px,3vw,40px) max(16px,calc((100% - 1200px)/2))}
@@ -39,13 +39,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:0 0 20px}.nums b{display:block;font-size:32px;line-height:1.1;font-weight:650}.nums span{color:var(--dim)}
 ol{padding-left:1.3em;margin:0;max-width:72ch}li{margin-bottom:6px}
 .all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:6px}
-.all button{text-align:left;padding:10px 12px;font-weight:400}.all b{display:block;font-weight:650}.all span{color:var(--dim);font-size:14px}.all .on{border-color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot)}
+.all button{text-align:left;padding:10px 12px;font-weight:400}.all b{display:block;font-weight:650}.all span{color:var(--dim);font-size:14px}.all .on{border-color:var(--lit);box-shadow:inset 0 0 0 1px var(--lit)}
 dl{display:grid;grid-template-columns:7.5em 1fr;gap:6px 14px;margin:0}dt{font:600 15px ui-monospace,Consolas,monospace;color:var(--teal)}dd{margin:0;max-width:66ch}
 #rd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:14px}#rd .map{min-height:420px}#rd:empty{display:none}
 @media(max-width:640px){.work,#rd{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:5.5em 1fr}.map{min-height:500px}}
 .rank{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:4px 12px}.rank label{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:0 10px;padding:5px 10px 8px;background:var(--up);border:1px solid transparent;cursor:pointer;min-height:44px;font-size:15px}
-.rank label:has(:checked){border-color:var(--hot)}.rank label:has(:focus-visible){outline:3px solid var(--teal);outline-offset:2px}.rank input{position:absolute;opacity:0}
-.rank b{font-weight:500}.rank i{position:absolute;left:0;bottom:0;height:3px;background:var(--green)}.rank label:has(:checked) i{background:var(--hot)}.rank em{font-style:normal;font-weight:650;margin-left:auto}.rank small{font-size:13px;color:var(--dim)}
+.rank label:has(:checked){border-color:var(--lit);box-shadow:inset 0 0 0 1px var(--lit)}.rank label:has(:focus-visible){outline:3px solid var(--teal);outline-offset:2px}.rank input{position:absolute;opacity:0}
+.rank b{font-weight:500}.rank i{position:absolute;left:0;bottom:0;height:3px;background:var(--green)}.rank label:has(:checked) i{background:var(--lit)}.rank em{font-style:normal;font-weight:650;margin-left:auto}.rank small{font-size:13px;color:var(--dim)}
 #sorts{margin-bottom:10px}#sorts label,#sorts2 label{flex:0 1 auto}legend h2{margin:0 0 4px}details{margin-top:12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}a{color:var(--green)}.pair{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:20px}
 [hidden]{display:none!important}
 .g{padding-block:22px}.g:nth-child(odd){background:var(--up)}.g h3{font-size:21px;line-height:1.2;margin:0 0 12px;font-weight:650}.g h3 span{font-family:Saira,"Segoe UI",sans-serif;font-weight:400;color:var(--dim);font-size:16px}
