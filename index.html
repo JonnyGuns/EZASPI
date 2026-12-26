@@ -76,6 +76,8 @@ select,input[type=text],input[type=number],textarea{border-radius:var(--r);backg
 .card .act{margin-bottom:3px}.card.done{box-shadow:none}
 .bar{border-radius:7px;background:#101411;box-shadow:inset 0 2px 3px #0008;overflow:hidden}.bar i{border-radius:7px;background-image:linear-gradient(#ffffff2b,#ffffff00 60%)}
 .did input{border-radius:4px}.nums div{padding:12px 14px;border-radius:10px;background:var(--up);box-shadow:inset 0 1px 0 #ffffff12,0 3px 8px #0005}
+#fout table{width:100%;max-width:760px;border-collapse:collapse;margin-bottom:14px}#fout caption{text-align:left;font-weight:500;padding-bottom:6px}#fout th{font-weight:500;color:var(--dim);font-size:14px}#fout th,#fout td{text-align:right;padding:8px 10px;border-bottom:1px solid #ffffff12;white-space:nowrap;vertical-align:top}#fout th:first-child,#fout td:first-child{text-align:left;padding-left:0;white-space:normal}#fout small{display:block;font-size:13px;color:var(--dim)}#fout .own small{color:var(--green)}#fout tfoot td{font-weight:500;border:0}
+@media(max-width:640px){#fout th,#fout td{padding:8px 4px;font-size:14px}#views label{padding-inline:8px}}
 /* What a system can and can't make: same size as the text around it, one item a row, reasons lined up */
 #can{gap:0;margin-top:4px;max-width:1000px}#can dt,#can dd{padding:14px 0;border-top:1px solid #ffffff12}#can dd{padding-left:14px;max-width:none;line-height:1.65}#can dd p{margin:10px 0 0;max-width:none;color:var(--dim)}
 .no:empty{display:none}.no strong,.no b,.red{color:#d9756d;font-weight:500;text-shadow:0 1px 0 #4a1713}.no small{font-size:inherit;color:var(--dim)}
@@ -85,20 +87,23 @@ select,input[type=text],input[type=number],textarea{border-radius:var(--r);backg
 @media(prefers-reduced-motion:reduce){button,.seg label,.rank label{transition:none!important}}
 </style></head><body>
 <header><canvas id="rain" aria-hidden="true"></canvas><h1>EZASPI</h1><p class="dim">Planetary industry templates for EVE Online. Pick your system to see what its planets can make, then copy a ready-made template for every colony and factory.</p>
-<div class="seg" id="views"><label><input type="radio" name="view" value="p4">Plan a product</label><label><input type="radio" name="view" value="p2">Set up one P2</label></div></header>
+<div class="seg" id="views"><label><input type="radio" name="view" value="p4">Plan a product</label><label><input type="radio" name="view" value="p2">Set up one P2</label><label><input type="radio" name="view" value="fuel">Fuel blocks</label></div></header>
 <section id="sysbox"><label class="t" for="sys">Your system</label>
 <div class="row" style="justify-content:flex-start"><input type="text" id="sys" list="sysl" autocomplete="off" spellcheck="false" placeholder="Enter a K-space or W-space system" style="flex:1 1 220px;max-width:420px"><button id="sysx">Clear</button></div><datalist id="sysl"></datalist>
 <p id="sysn" class="dim" role="status" style="margin-top:8px"></p><div id="sysp"></div><dl id="can"></dl></section>
 <main id="v4"><section>
-<label class="t" for="bp">What do you want to make?</label><select id="bp" style="max-width:640px;margin-bottom:18px"></select>
+<div id="fuelbox"><h2>Which fuel block?</h2><div id="fbs" class="rank" role="group" aria-label="Fuel block"></div>
+<div class="two" style="max-width:420px;margin:18px 0 12px"><div><label class="t" for="fq">Blocks to make</label><input type="number" id="fq" min="40" max="10000000" step="40"></div><div><label class="t" for="me">Blueprint ME</label><select id="me"></select></div></div>
+<div id="fout"></div></div>
+<div id="bpbox"><label class="t" for="bp">What do you want to make?</label><select id="bp" style="max-width:640px;margin-bottom:18px"></select></div>
 <fieldset id="p4box"><legend><h2>Which P4 is worth making?</h2></legend>
 <div class="seg" id="sorts" role="group" aria-label="Rank by"><label><input type="radio" name="sort" value="price">Highest price</label><label><input type="radio" name="sort" value="colony">Most ISK per colony</label></div>
 <p id="pn" class="dim"></p><div id="p4s" class="rank"></div>
-<details><summary>Get this minute's prices yourself</summary><p>Open the <a href="https://market.fuzzwork.co.uk/aggregates/?station=60003760&amp;types=2867,2868,2869,2870,2871,2872,2875,2876,44,2312,2317,2319,2321,2327,2328,2329,2463,3689,3691,3693,3695,3697,3725,3775,3828,9830,9832,9836,9838,9840,9842,15317,28668,56733">Jita price data from Fuzzwork</a>, select all, copy, and paste it here. It updates the ranking in this browser only.</p><textarea id="px" rows="2" aria-label="Paste price data"></textarea><p id="pxs" role="status"></p></details></fieldset>
+<details><summary>Get this minute's prices yourself</summary><p>Open the <a href="https://market.fuzzwork.co.uk/aggregates/?station=60003760&amp;types=2867,2868,2869,2870,2871,2872,2875,2876,44,2312,2317,2319,2321,2327,2328,2329,2463,3689,3691,3693,3695,3697,3725,3775,3828,9830,9832,9836,9838,9840,9842,15317,28668,56733,4051,4246,4247,4312,16272,16273,16274,16275,17887,17888,17889,9848,3683">Jita price data from Fuzzwork</a>, select all, copy, and paste it here. It updates the ranking in this browser only.</p><textarea id="px" rows="2" aria-label="Paste price data"></textarea><p id="pxs" role="status"></p></details></fieldset>
 <div class="pair"><fieldset><legend>Planets you can use</legend><div class="seg" id="have"></div></fieldset>
 <div><label class="t" for="cc4">Command center level</label><select id="cc4"></select></div></div>
 <h2 id="t4"></h2><p id="n4" class="no" role="status"></p><p id="s4"></p><fieldset id="mk" style="margin:0"><legend>Materials to make yourself. Switch off anything you would rather buy.</legend><div class="seg" id="mats"></div></fieldset></section><div id="tree"></div>
-<section class="out"><h2>What happens next</h2><ol><li>In EVE, place a command center on the planet named on the card, then use Open Templates, Import &amp; Export, and Load from clipboard.</li><li>Place each extractor's heads on hot spots and install a program. A template can't store where heads go.</li><li>Haul everything to the factory planet's launchpad. A P2 to P4 factory has two: load the one at the P3 end, and collect finished P4s from the other. P4 plants only fit on Barren or Temperate.</li></ol></section></main>
+<section class="out"><h2>What happens next</h2><ol><li>In EVE, place a command center on the planet named on the card, then use Open Templates, Import &amp; Export, and Load from clipboard.</li><li>Place each extractor's heads on hot spots and install a program. A template can't store where heads go.</li><li id="haul">Haul everything to the factory planet's launchpad. A P2 to P4 factory has two: load the one at the P3 end, and collect finished P4s from the other. P4 plants only fit on Barren or Temperate.</li></ol></section></main>
 <div id="v2">
 <section class="work"><div>
 <label class="t" for="p2">P2 to make</label><select id="p2" style="margin-bottom:16px"></select>
@@ -282,6 +287,11 @@ const CC=[[1675,6000],[7057,9000],[12136,12000],[17215,15000],[21315,17000],[254
 const COST={ecu:[400,2600],bif:[200,800],aif:[500,700],pad:[3600,700],sto:[500,700],htf:[1100,400]};
 const ROLE={2475:'htf',2482:'htf'};for(const k in PL)['bif','aif','pad','sto','ecu'].forEach((r,i)=>ROLE[PL[k][i+2]]=r);
 const STEP=.0122; // radians between neighbours; the closest pair in 130 exported templates is .0118
+// Fuel blocks: 40 a run, 15 minutes. All four use the same PI and ice products and differ only in the isotopes.
+const FUEL=[[4051,'Nitrogen',17888],[4246,'Hydrogen',17889],[4247,'Helium',16274],[4312,'Oxygen',17887]].map(([id,n,iso])=>({id,n,iso,row:[id,n+' Fuel Blocks',40,900,'',[[9832,9],[44,4],[3689,4],[9848,1],[3683,22]]]}));
+const ICE={16272:['Heavy Water',170,.4],16273:['Liquid Ozone',350,.4],16275:['Strontium Clathrates',20,3],17887:['Oxygen Isotopes',450,.03],17888:['Nitrogen Isotopes',450,.03],16274:['Helium Isotopes',450,.03],17889:['Hydrogen Isotopes',450,.03]};
+// What a job uses: material efficiency comes off the whole job, rounded up, but never below one of each item a run
+const jobNeeds=(q,runs,me)=>Math.max(runs,Math.ceil(+(q*runs*(1-me/100)).toFixed(2)));
 const planetsFor=id=>ORDER.filter(p=>[1,2].every(i=>PL[p][7].includes(P1[P2[id][i]][1])));
 function build(o){ // o: p2, planet, n, gap(rad), ext(rad), heads[2], cc, diam, name
   const [,,B,A,PAD,STO,ECU]=PL[o.planet],P=[],L=[],R=[],C=Math.PI/2;
@@ -411,7 +421,7 @@ function check(t){const e=[],n=t.P.length,ok=i=>Number.isInteger(i)&&i>=1&&i<=n,
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),num=n=>Math.round(n).toLocaleString('en-US');
 const GAP={compact:STEP,stretched:.061},LS='raw-p2-v1';
-let S={p2:9836,planet:2063,n:2,lay:'stretched',h:[4,4],cc:5,diam:14000,ext:13,name:'',paste:'',view:'p4',p4:2869,have:[...ORDER],pick:{},cc4:5,sort:'price',sort2:'price',bp:'',buy:{},done:{},sys:null,sp:{},spot:0};
+let S={p2:9836,planet:2063,n:2,lay:'stretched',h:[4,4],cc:5,diam:14000,ext:13,name:'',paste:'',view:'p4',p4:2869,have:[...ORDER],pick:{},cc4:5,sort:'price',sort2:'price',bp:'',buy:{},done:{},sys:null,sp:{},spot:0,fuel:4051,fq:1000,me:10};
 const opts=()=>({p2:S.p2,planet:S.planet,n:S.n,gap:GAP[S.lay],ext:S.ext/1000,heads:S.h,cc:S.cc,diam:S.diam,name:S.name||auto()});
 const auto=()=>`${PL[S.planet][0]} ${P2[S.p2][0]} - Raw/P1/P2`;
 const raws=id=>[1,2].map(i=>P1[P2[id][i]][2]);
@@ -446,7 +456,8 @@ let cur=null,read=null,made={};
 const picks=()=>SYS?S.sp[SYS.n]??={}:S.pick;
 const live=c=>spots(c.on,S.have),chosen=c=>SYS?c.at:live(c).includes(S.pick[c.key])?S.pick[c.key]:live(c)[0];
 // Cards ticked as set up, kept separately for each P4 or blueprint
-const goal=()=>(SYS?SYS.n+':':'')+(bpRow()?'b'+S.bp:'p'+S.p4),isDone=k=>!!S.done[goal()]?.includes(k);
+const isFuel=()=>S.view=='fuel',fuel=()=>FUEL.find(f=>f.id==S.fuel)||FUEL[0],buyKey=()=>isFuel()?'fuel':S.bp;
+const goal=()=>(SYS?SYS.n+':':'')+(isFuel()?'fuel':bpRow()?'b'+S.bp:'p'+S.p4),isDone=k=>!!S.done[goal()]?.includes(k);
 function card(c){const p=c.need||c.kind=='hub'?c.at:chosen(c),F=c.kind=='factory',U=c.kind=='hub',nm=U?'Finishing factory':F?(c.need?P4[c.id][0]+' factory':'P2 to P4 factory'):c.kind=='miner'?P1[c.id][0]:P2[c.id][0];
   if(!p)return `<div class="card" style="background:#2a302c"><h4>${nm}</h4><p>Needs ${c.on.map(names).join(' or ')}, which ${SYS&&!SYS.p.some(x=>c.on.includes(x.t))?SYS.n+' does not have':'you have switched off'}.</p></div>`;
   const t=made[c.key]=c.t||ready(c.kind,c.id,p,S.cc4),A=t.P.filter(x=>ROLE[x.T]=='aif').length,B=t.P.filter(x=>ROLE[x.T]=='bif').length;
@@ -454,7 +465,7 @@ function card(c){const p=c.need||c.kind=='hub'?c.at:chosen(c),F=c.kind=='factory
   const cnt=U?[...new Set(c.list)].map(i=>`${c.list.filter(x=>x==i).length} × ${item(i)}`):0;
   const sub=U?`Makes ${cnt.join(', ')}.<br>Load it with ${[...new Set(c.list.flatMap(i=>(P3[i]||P2[i]).slice(1)))].filter(i=>!c.list.includes(i)).map(item).join(', ')}`:F?`${A} P3 factories feeding ${t.P.filter(x=>ROLE[x.T]=='htf').length} P4 plants`:c.kind=='colony'?raws(c.id).join(' + '):c.kind=='miner'?'P1 from '+P1[c.id][2]:'P2 from '+[1,2].map(i=>P1[P2[c.id][i]][0]).join(' + ');
   return `<div class="card${isDone(c.key)?' done':''}" style="background:${PL[typeAt(p)][1]}"><h4>${nm}</h4><label class="did"><input type="checkbox" name="did" value="${c.key}" data-at="${p}" aria-label="${nm} is set up"${isDone(c.key)?' checked':''}>Set up</label><svg data-map="${c.key}" aria-hidden="true"></svg><p>${sub}${U?'':'<br>'}${U?'':c.need?`Uses ${num(c.need*c.runs)} of ${num(c.day)} a day`:F?`Up to ${num(rate*24)} a day, using ${num(rate*20)} of each P2${P4[c.id].slice(1).some(x=>P1[x])?` and ${num(rate*40)} ${P1[P4[c.id].slice(1).find(x=>P1[x])][0]}`:''} an hour`:`Up to ${num((c.kind=='miner'?40*B:5*A)*24)} a day`}${c.kind!='miner'&&!F&&!U&&px?.p[c.id]?`<br>${jita(c.id)}`:''}</p><div class="seg" role="group" aria-label="Planet for ${nm}">${live(c).length>6?`<select name="k-${c.key}" data-key="${c.key}" aria-label="Planet for ${nm}">${live(c).map(x=>`<option value="${x}"${x==p?' selected':''}>${spotName(x)}</option>`).join('')}</select>`:live(c).map(x=>`<label><input type="radio" name="k-${c.key}" data-key="${c.key}" value="${x}"${x==p?' checked':''}>${spotName(x)}</label>`).join('')}</div>${fitsIn(t,S.cc4)?'':'<p style="grid-column:1/-1"><b>This planet is too big for command center level '+S.cc4+'.</b> Pick another one or raise the level.</p>'}<div class="act"><button class="go" data-copy="${c.key}">Copy template</button>${c.kind=='colony'?`<button data-tune="${c.id}" data-at="${p}">Adjust</button>`:''}</div></div>`}
-const bpRow=()=>BP.find(b=>b[0]==S.bp);
+const bpRow=()=>isFuel()?fuel().row:BP.find(b=>b[0]==S.bp);
 const gone=()=>SYS?`${SYS.n} does not have, or you have switched off`:'you have switched off';
 const nope=(n,ids)=>{const l=SYS?cant(ids):[];$('n4').innerHTML=l.length?`<strong>You cannot make ${esc(n)} in ${esc(SYS.n)}:</strong> <small>no ${l.join(', no ')}</small>`:''};
 const heads=cs=>{if(!SYS)return '';const n=pilots(cs);return ` In ${SYS.n} this takes ${n} character${n>1?'s':''} as laid out below, at six planets each.`};
@@ -465,7 +476,7 @@ async function sysType(v,go){let l;try{l=await sysList()}catch{$('sysn').textCon
   if($('sys').value!=v)return;const f=sysFind(l,v),hit=f.find(x=>x.toUpperCase()==v.trim().toUpperCase()||x=='J'+v.trim())||go&&f[0];
   $('sysl').innerHTML=f.map(x=>`<option value="${esc(x)}">`).join('');
   if(hit){if(hit!=SYS?.n)setSys(hit,l[hit]);if(go)$('sys').value=hit}else $('sysn').textContent=v.trim()&&!f.length?`No system called ${v.trim()} has planets.`:sysNote()}
-function setSys(n,code){SYS=n?readSys(n,code):null;S.sys=n?{n,s:code}:null;S.spot=0;S.have=SYS?ORDER.filter(t=>SYS.p.some(x=>x.t==t)):[...ORDER];sysBox();rank();allP2();S.view=='p4'?show4():show();save()}
+function setSys(n,code){SYS=n?readSys(n,code):null;S.sys=n?{n,s:code}:null;S.spot=0;S.have=SYS?ORDER.filter(t=>SYS.p.some(x=>x.t==t)):[...ORDER];sysBox();rank();allP2();S.view!='p2'?show4():show();save()}
 const sysNote=()=>!SYS?'Pick your system to see what you can make there. Leave it empty to use any planet type.':SYS.p.length?`${SYS.n} has ${SYS.p.length} planet${SYS.p.length>1?'s':''} you can build on.`:`${SYS.n} has no planets you can build on.`;
 const cant=ids=>{const l=lacks(ids,S.have);if(ids.some(i=>P4[i])&&!S.have.some(t=>HTP[t]))l.push('Barren or Temperate planet for the factory');return l};
 function sysBox(){if(SYS&&document.activeElement!=$('sys'))$('sys').value=SYS.n;$('sysx').hidden=!SYS;$('sysn').textContent=sysNote();
@@ -478,22 +489,35 @@ function canBox(){
   const row=(t,all,name,more='')=>{const y=all.filter(i=>!cant([i]).length),n=all.filter(i=>cant([i]).length);return `<dt>${t}</dt><dd>${n.length?y.length?`<div class="can">${y.length} of ${all.length}: ${y.map(name).join(', ')}.</div>`:'':`<div class="can">All ${all.length}.</div>`}${n.length?bad(n.map(i=>[name(i),why(cant([i]))])):''}${more}</dd>`};
   const items=BP.slice(0,2).map(b=>[b[1],cant(b[5].map(m=>m[0]))]),yes=items.filter(x=>!x[1].length),nope=items.filter(x=>x[1].length);
   const two=IDS.filter(i=>!cant([i]).length&&!planetsFor(i).some(p=>S.have.includes(p)));
-  $('can').innerHTML=(S.have.some(t=>HTP[t])?row('P4s',P4S,i=>P4[i][0]):`<dt>P4s</dt><dd>${bad([['Any P4','a P4 factory needs a Barren or Temperate planet']])}</dd>`)+row('P2s',IDS,i=>P2[i][0],two.length?`<p>${two.map(i=>P2[i][0]).join(', ')} ${two.length>1?'need':'needs'} two planets here, because no single planet has both raws.</p>`:'')+`<dt>PI-only items</dt><dd>${yes.length?`<div class="can">${yes.map(x=>x[0]).join(', ')}.</div>`:''}${nope.length?bad(nope.map(x=>[x[0],why(x[1])])):''}</dd>`}
+  $('can').innerHTML=(S.have.some(t=>HTP[t])?row('P4s',P4S,i=>P4[i][0]):`<dt>P4s</dt><dd>${bad([['Any P4','a P4 factory needs a Barren or Temperate planet']])}</dd>`)+row('P2s',IDS,i=>P2[i][0],two.length?`<p>${two.map(i=>P2[i][0]).join(', ')} ${two.length>1?'need':'needs'} two planets here, because no single planet has both raws.</p>`:'')+row('Fuel block PI',FUEL[0].row[5].map(m=>m[0]),item)+`<dt>PI-only items</dt><dd>${yes.length?`<div class="can">${yes.map(x=>x[0]).join(', ')}.</div>`:''}${nope.length?bad(nope.map(x=>[x[0],why(x[1])])):''}</dd>`}
 function showBP(b){
-  const f=document.activeElement?.dataset?.key&&[document.activeElement.name,document.activeElement.value],off=S.buy[b[0]]||[],mats=b[5].filter(m=>!off.includes(m[0]));
+  const f=document.activeElement?.dataset?.key&&[document.activeElement.name,document.activeElement.value],off=S.buy[buyKey()]||[],own=b[5].filter(m=>!off.includes(m[0])),mats=isFuel()?own.map(([i,q])=>[i,Math.max(1,q*(1-S.me/100))]):own;
   made={};const j=project(mats,S.have,b[1],S.cc4,k=>picks()[k]);j.all.forEach(c=>c.runs=j.runs);
   $('mats').innerHTML=b[5].map(([i,q])=>`<label><input type="checkbox" name="mat" value="${i}"${off.includes(i)?'':' checked'}>${q} × ${item(i)}</label>`).join('');
   const sec=(t,d,l)=>l.length?`<section class="g"><h3>${t} <span>${d}</span></h3><div class="cards">${l.map(card).join('')}</div></section>`:'',ends=[...(j.hub?[j.hub]:[]),...j.ends];
-  $('tree').innerHTML=sec('P2 colonies','Raw to P2 on one planet each.',j.supply)+sec('P1 colonies',j.split.length?`No planet you can use has both raws for ${j.split.map(item).join(', ')}, so mine the P1s and join them in the finishing factory.`:'These P1s go straight into a P4.',j.mines)+sec('Factories','Haul everything above here.',ends);
+  $('tree').innerHTML=sec('P2 colonies','Raw to P2 on one planet each.',j.supply)+sec('P1 colonies',j.split.length?`No planet you can use has both raws for ${j.split.map(item).join(', ')}, so mine the P1s and join them in the finishing factory.`:isFuel()?'This goes straight into the fuel block job.':'These P1s go straight into a P4.',j.mines)+sec('Factories',isFuel()?'Load it with what the card lists. Everything else goes straight into the fuel block job.':'Haul everything above here.',ends);
   const n=j.all.length,miss=j.all.filter(c=>!c.at).length,made1=b[2]*j.runs,buy=[...b[5].filter(m=>off.includes(m[0])).map(m=>`${m[1]} × ${item(m[0])}`),...(b[6]?[`${b[6][1]} × ${b[6][0]}`]:[])];
-  $('t4').textContent=n?`${b[1]} needs ${n} ${SYS?'colon'+(n>1?'ies':'y'):'planet'+(n>1?'s':'')}`:`${b[1]}: buying everything`;
-  nope(b[1],mats.map(m=>m[0]));
+  $('t4').textContent=n?`${b[1]} ${isFuel()?'need':'needs'} ${n} ${SYS?'colon'+(n>1?'ies':'y'):'planet'+(n>1?'s':'')}`:`${b[1]}: buying everything`;
+  nope(isFuel()?'all the PI for '+b[1]:b[1],mats.map(m=>m[0]));
   const rate=made1>=1?`up to ${num(made1)} ${b[1]} a day (${num(j.runs)==0?'under 1':num(j.runs)} blueprint run${Math.round(j.runs)==1?'':'s'})`:`one ${b[1]} every ${(1/made1).toFixed(1)} days`;
-  $('s4').textContent=(!n?'':miss?`${miss} of them ${miss>1?'need planets':'needs a planet'} ${gone()}. `:`Fully supplied, that covers ${rate}. `)+(SYS&&!miss?heads(j.all).trim()+' ':!SYS&&n>6?`A character can run six planets, so this takes at least ${Math.ceil(n/6)} characters unless you buy some parts. `:'')+(buy.length?`Per run, buy ${buy.join(', ')}. `:'')+(px?.p[b[0]]?`${jita(b[0])} each.`:'');
-  const P=Object.entries(j.p2);if(px?.p[b[0]]&&!buy.length&&P.every(([i])=>px.p[i]))$('s4').textContent+=` One run makes ${isk(b[2]*px.p[b[0]][0])} of product at the buy price, from P2s that would sell for ${isk(P.reduce((a,[i,q])=>a+q*px.p[i][0],0))} on their own.`;
+  $('s4').textContent=(!n?'':miss?`${miss} of them ${miss>1?'need planets':'needs a planet'} ${gone()}. `:`Fully supplied, that covers ${rate}. `)+(SYS&&!miss?heads(j.all).trim()+' ':!SYS&&n>6?`A character can run six planets, so this takes at least ${Math.ceil(n/6)} characters unless you buy some parts. `:'')+(buy.length&&!isFuel()?`Per run, buy ${buy.join(', ')}. `:'')+(px?.p[b[0]]?`${jita(b[0])} each.`:'');
+  const P=Object.entries(j.p2);if(!isFuel()&&px?.p[b[0]]&&!buy.length&&P.every(([i])=>px.p[i]))$('s4').textContent+=` One run makes ${isk(b[2]*px.p[b[0]][0])} of product at the buy price, from P2s that would sell for ${isk(P.reduce((a,[i,q])=>a+q*px.p[i][0],0))} on their own.`;
+  if(isFuel())fuelBox(off,j.runs,miss);
   paint();if(f)document.querySelector(`[name="${f[0]}"][value="${f[1]}"]`)?.focus();save()}
+// The fuel block shopping list. days: how long the colonies below take to cover it
+function fuelBox(off,perDay,miss){
+  const F=fuel(),runs=Math.ceil(S.fq/40),made=runs*40,P=i=>px?.p[i],foc=document.activeElement?.name=='fb';
+  $('fbs').innerHTML=[...FUEL].sort((a,b)=>(P(b.id)?.[0]||0)-(P(a.id)?.[0]||0)).map(f=>`<label><input type="radio" name="fb" value="${f.id}"${f==F?' checked':''}><b>${f.row[1]}</b>${P(f.id)?`<small>sell ${isk(P(f.id)[1])}${move(f.id)}</small><em>${isk(P(f.id)[0])}</em>`:''}</label>`).join('');
+  if(foc)document.querySelector('[name=fb]:checked')?.focus();
+  if(document.activeElement!==$('fq'))$('fq').value=S.fq;$('me').value=S.me;
+  const vol=i=>P1[i]?.19:P2[i]?.75:3,rows=[...F.row[5].map(([i,q])=>({i,n:item(i),q:jobNeeds(q,runs,S.me),v:vol(i),pi:1,buy:off.includes(i)})),...[16272,16273,16275,F.iso].map(i=>({i,n:ICE[i][0],q:jobNeeds(ICE[i][1],runs,S.me),v:ICE[i][2],buy:1}))];
+  const cost=l=>l.every(x=>P(x.i))?l.reduce((a,x)=>a+x.q*P(x.i)[1],0):null,sum=l=>l.reduce((a,x)=>a+x.q*x.v,0),m3=x=>num(x)+' m³',buy=rows.filter(x=>x.buy),b=cost(buy),pi=rows.filter(x=>!x.buy);
+  $('fout').innerHTML=`<table><caption>For ${num(made)} ${F.row[1]}: ${num(runs)} run${runs>1?'s':''}</caption><thead><tr><th>Material</th><th>Amount</th><th>Volume</th><th>Jita sell</th></tr></thead><tbody>${rows.map(x=>`<tr${x.buy?'':' class="own"'}><td>${x.n}<small>${x.buy?x.pi?'Buy':'Buy, or refine ice':'From your planets'}</small></td><td>${num(x.q)}</td><td>${m3(x.q*x.v)}</td><td>${P(x.i)?isk(x.q*P(x.i)[1]):''}</td></tr>`).join('')}</tbody><tfoot><tr><td>To buy</td><td></td><td>${m3(sum(buy))}</td><td>${b===null?'':isk(b)}</td></tr></tfoot></table>`+
+    `<p>${pi.length&&!miss&&perDay?`The colonies below cover this in ${(d=>d<1?'under a day':d<10?`about ${+d.toFixed(1)} day${d.toFixed(1)==1?'':'s'}`:`about ${num(d)} days`)(runs/perDay)} at full extraction. `:''}${P(F.id)&&b!==null?`The finished blocks are worth ${isk(made*P(F.id)[0])} at the Jita buy price. After the ${isk(b)} of materials you buy, that leaves ${isk(made*P(F.id)[0]-b)}${pi.length&&pi.every(x=>P(x.i))?`, against ${isk(pi.reduce((a,x)=>a+x.q*P(x.i)[0],0))} for selling the PI as it is`:''}. That is before job fees and taxes.`:''}</p>`}
+const HAUL=$('haul').textContent;
 function show4(){
-  const B=bpRow();$('bp').value=B?S.bp:'';$('p4box').hidden=!!B;$('mk').hidden=!B;
+  const B=bpRow(),fl=isFuel();$('bpbox').hidden=fl;$('fuelbox').hidden=!fl;$('haul').textContent=fl?((S.buy.fuel||[]).includes(9848)?'Take':'Haul the finishing factory what its card lists, so it can make Robotics. Take')+' everything else, plus the ice products, to wherever you build your fuel blocks.':HAUL;
+  if(!fl)$('bp').value=B?S.bp:'';$('p4box').hidden=!!B;$('mk').hidden=!B;
   if(B){document.querySelectorAll('[name=have]').forEach(e=>e.checked=S.have.includes(+e.value));$('cc4').value=S.cc4;return showBP(B)}
   const f=document.activeElement?.dataset?.key&&[document.activeElement.name,document.activeElement.value];
   const fac={key:'f'+S.p4,kind:'factory',id:S.p4,on:[2016,11]};made={};const g=plan(S.p4,S.have),all=g.flatMap(x=>x.items.flatMap(i=>i.parts||[i]));if(SYS)settle([...all,fac],S.have,S.cc4,k=>picks()[k]);
@@ -511,7 +535,7 @@ const move=i=>{const q=px?.p[i],o=px?.prev?.p?.[i]?.[0],c=q&&o?Math.round((q[0]/
 const jita=i=>px?.p[i]?`Jita buy ${isk(px.p[i][0])}, sell ${isk(px.p[i][1])}${move(i)}`:'';
 const good=d=>d&&!isNaN(Date.parse(d.at))&&d.p&&P4S.every(i=>Array.isArray(d.p[i])&&d.p[i].every(x=>Number.isFinite(x)&&x>=0))&&Object.values(d.p).every(x=>Array.isArray(x)&&x.every(Number.isFinite))&&(!d.prev||!isNaN(Date.parse(d.prev.at)));
 const crew=i=>plan(i,S.have).flatMap(x=>x.items.flatMap(y=>y.parts||[y])).length+1;
-function take(d){if(good(d)&&(!px||Date.parse(d.at)>Date.parse(px.at))){px=d;rank();if(S.view=='p4')show4();else show();allP2();return true}return false}
+function take(d){if(good(d)&&(!px||Date.parse(d.at)>Date.parse(px.at))){px=d;rank();if(S.view!='p2')show4();else show();allP2();return true}return false}
 function rank(){
   const val=i=>!px?0:S.sort=='price'?px.p[i][0]:px.p[i][0]*12/crew(i),ids=[...P4S].sort((a,b)=>val(b)-val(a)),top=val(ids[0])||1;
   document.querySelectorAll('[name=sort]').forEach(e=>e.checked=e.value==S.sort);
@@ -525,7 +549,7 @@ function allP2(){const v=i=>px?.p[i]?.[0]||0,ids=S.sort2=='price'?[...IDS].sort(
   document.querySelectorAll('[name=sort2]').forEach(e=>e.checked=e.value==S.sort2);
   $('p2').innerHTML=[['Can be made on one planet',i=>planetsFor(i).length],['Need two planets',i=>!planetsFor(i).length]].map(([g,f])=>`<optgroup label="${g}">${ids.filter(f).map(i=>`<option value="${i}">${P2[i][0]}${px?.p[i]?`: buy ${isk(px.p[i][0])}, sell ${isk(px.p[i][1])}`:''}</option>`).join('')}</optgroup>`).join('');$('p2').value=S.p2;
   $('all').innerHTML=ids.map(i=>`<button data-id="${i}"${i==S.p2?' class="on"':''}><b>${P2[i][0]}</b>${raws(i).join(' + ')}<br><span>${SYS?spots(planetsFor(i),S.have).map(spotName).join(', ')||(cant([i]).length?'Not in '+SYS.n:'No single planet here'):planetsFor(i).map(names).join(', ')||'No single planet'}${px?.p[i]?'<br>'+jita(i):''}</span></button>`).join('')}
-function pasted(v){let d;try{d=JSON.parse(v)}catch{return null}const p={};for(const i of P4S){const b=+d?.[i]?.buy?.max,l=+d?.[i]?.sell?.min;if(!(b>0)||!(l>0))return null;p[i]=[b,l]}for(const i of [...IDS,...BP.slice(0,2).map(b=>b[0])]){const b=+d[i]?.buy?.max,l=+d[i]?.sell?.min;if(b>0&&l>0)p[i]=[b,l]}return{at:new Date().toISOString(),p}}
+function pasted(v){let d;try{d=JSON.parse(v)}catch{return null}const p={};for(const i of P4S){const b=+d?.[i]?.buy?.max,l=+d?.[i]?.sell?.min;if(!(b>0)||!(l>0))return null;p[i]=[b,l]}for(const i of [...IDS,...BP.slice(0,2).map(b=>b[0]),...FUEL.map(f=>f.id),...Object.keys(ICE),9848,3683]){const b=+d[i]?.buy?.max,l=+d[i]?.sell?.min;if(b>0&&l>0)p[i]=[b,l]}return{at:new Date().toISOString(),p}}
 // On its own website the page asks Fuzzwork for prices itself. Its answers are cached for five minutes there.
 async function live4(){try{const r=await fetch(document.querySelector('#p4box details a').href,{signal:AbortSignal.timeout(20000)}),d=r.ok&&pasted(await r.text());if(!d)return;
   // Changes are shown against the last prices this browser saw at least 20 hours earlier
@@ -535,7 +559,7 @@ async function prices(){try{take(JSON.parse(localStorage.getItem(PK)))}catch{}
   if(!window.claude)return live4();
   try{const db=await window.claude?.use?.('db');db?.doc('prices/latest').onSnapshot(s=>{if(s.exists)take(s.data())},()=>{})}catch{}}
 function paint(){document.querySelectorAll('[data-map]').forEach(e=>draw(e,made[e.dataset.map],1))}
-function view(){for(const [i,v] of [['v4','p4'],['v2','p2']])$(i).hidden=S.view!=v;document.querySelectorAll('[name=view]').forEach(e=>e.checked=e.value==S.view);S.view=='p4'?show4():(show(),reader())}
+function view(){for(const [i,v] of [['v4','p4'],['v2','p2']])$(i).hidden=(S.view=='p2')!=(v=='p2');document.querySelectorAll('[name=view]').forEach(e=>e.checked=e.value==S.view);S.view!='p2'?show4():(show(),reader())}
 async function clip(t){try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}}
 function show(){
   const can=planetsFor(S.p2),here=SYS?spots(can,ORDER):[];if(can.length&&!can.includes(S.planet))S.planet=can[0];
@@ -572,6 +596,7 @@ function reader(){const t=S.paste.trim(),el=$('rd');read=null;if(!t){el.innerHTM
 {const G={};for(const b of BP.slice(2))(G[b[4]]??=[]).push(b);
 $('bp').innerHTML='<option value="">A P4, ranked by market price</option>'+[['Blueprints that need only PI',BP.slice(0,2)],...Object.keys(G).sort().map(k=>['PI plus one other item: '+k,G[k]])].map(([l,x])=>`<optgroup label="${esc(l)}">${x.map(b=>`<option value="${b[0]}">${esc(b[1])}</option>`).join('')}</optgroup>`).join('')}
 $('have').innerHTML=ORDER.map(i=>`<label><input type="checkbox" name="have" value="${i}">${names(i)}</label>`).join('');
+$('me').innerHTML=[...Array(11).keys()].reverse().map(i=>`<option>${i}</option>`).join('');
 $('cc4').innerHTML=[5,4,3,2].map(i=>`<option>${i}</option>`).join('');
 $('tree').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.copy){const ok=await clip(text(made[b.dataset.copy]));b.textContent=ok?'Copied':'Copy was blocked';setTimeout(()=>b.textContent='Copy template',1800)}
@@ -586,10 +611,13 @@ document.addEventListener('input',e=>{const t=e.target,v=t.value;
   if(t.id=='sys')return sysType(v);
   if(t.id=='bp'){S.bp=v;return show4()}
   if(t.name=='did'){const g=goal(),o=(S.done[g]||[]).filter(k=>k!=v);S.done[g]=t.checked?[...o,v]:o;if(t.checked)picks()[v]=+t.dataset.at;t.closest('.card').classList.toggle('done',t.checked);return save()}
-  if(t.name=='mat'){const o=S.buy[S.bp]||[];S.buy[S.bp]=t.checked?o.filter(x=>x!=v):[...o,+v];show4();document.querySelector(`[name=mat][value="${v}"]`)?.focus();return}
+  if(t.name=='mat'){const k=buyKey(),o=S.buy[k]||[];S.buy[k]=t.checked?o.filter(x=>x!=v):[...o,+v];show4();document.querySelector(`[name=mat][value="${v}"]`)?.focus();return}
   if(t.name=='sort'){S.sort=v;rank();return save()}
   if(t.name=='sort2'){S.sort2=v;allP2();return save()}
   if(t.id=='px'){const d=v.trim()&&pasted(v);if(d){take(d);try{localStorage.setItem(PK,JSON.stringify(d))}catch{}t.value=''}$('pxs').textContent=d?'Ranking updated.':v.trim()?'That does not look like the price data. Copy the whole page and try again.':'';return}
+  if(t.name=='fb'){S.fuel=+v;return show4()}
+  if(t.id=='me'){S.me=+v;return show4()}
+  if(t.id=='fq'){S.fq=Math.round(clamp(v,1,1e7,S.fq));return show4()}
   if(t.name=='view'){S.view=v;return view()}
   if(t.name=='p4'||t.name=='have'||t.id=='cc4'||t.dataset.key){if(t.name=='p4')S.p4=+v;else if(t.name=='have')S.have=ORDER.filter(p=>p==v?t.checked:S.have.includes(p)),rank(),allP2(),canBox();else if(t.id=='cc4')S.cc4=+v;else picks()[t.dataset.key]=+v;return show4()}
   if(t.id=='p2')S.p2=+v;else if(t.name=='pl'){if(+v<0){S.spot=+v;S.planet=typeAt(+v);S.diam=sizeAt(+v)}else S.planet=+v}else if(t.name=='ch')S.n=+v;else if(t.name=='ly')S.lay=v;
@@ -598,11 +626,11 @@ document.addEventListener('input',e=>{const t=e.target,v=t.value;
   $('said').textContent='';show()});
 $('sys').onfocus=()=>{sysList().catch(()=>{})};$('sys').onkeydown=e=>{if(e.key=='Enter')sysType(e.target.value,1)};
 $('sysx').onclick=()=>{$('sys').value='';setSys();$('sys').focus()};
-document.addEventListener('change',e=>{if(['h0','h1','diam'].includes(e.target.id)){e.target.blur();show()}});
+document.addEventListener('change',e=>{if(['h0','h1','diam'].includes(e.target.id)){e.target.blur();show()}if(e.target.id=='fq')e.target.value=S.fq});
 $('all').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.p2=+b.dataset.id;show();$('p2').scrollIntoView({block:'center'});$('p2').focus({preventScroll:true})};
 $('fit').onclick=()=>{S.h=[0,0];const fits=()=>{const u=use(build(opts()));return u.p<=CC[S.cc][1]&&u.c<=CC[S.cc][0]};for(let i=0;i<20;i++){const k=i%2;S.h[k]++;if(!fits()){S.h[k]--;break}}show()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('json').value);$('said').textContent='Copied. Use Load from clipboard in EVE.'}catch{$('json').focus();$('json').select();$('said').textContent='Press Ctrl+C to copy the selected text.'}};
-const ro=new ResizeObserver(()=>{if(S.view=='p4')return paint();if(cur)draw($('svg'),cur);if(read&&$('rsvg'))draw($('rsvg'),read)});ro.observe($('map'));ro.observe($('rd'));ro.observe($('tree'));
+const ro=new ResizeObserver(()=>{if(S.view!='p2')return paint();if(cur)draw($('svg'),cur);if(read&&$('rsvg'))draw($('rsvg'),read)});ro.observe($('map'));ro.observe($('rd'));ro.observe($('tree'));
 // Still columns of code behind the title. They don't move, so they stay easy on the eyes.
 const rain=()=>{const c=$('rain'),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1,g=c.getContext('2d');if(!w||!h)return;c.width=w*d;c.height=h*d;g.scale(d,d);g.font='14px Consolas,monospace';g.fillStyle='#6fae80';
   let n=7;const rnd=()=>(n=n*16807%2147483647)/2147483647,abc='01234789ACDEFHKLPZ:=*+<>ｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ';

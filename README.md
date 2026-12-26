@@ -4,6 +4,7 @@ A free Planetary Industry template maker for EVE Online.
 
 - Pick a P4, or a blueprint such as Nanite Repair Paste, and copy a ready-made template for every colony and factory behind it.
 - Enter your system, wormholes included, to see its planets and what they can and can't make. Templates then use each planet's real size.
+- Plan fuel blocks on their own tab: the PI colonies, a shopping list for any number of blocks, and what they're worth at Jita prices.
 - Choose which planet types you can use and your command center level, and the plan adjusts.
 - Tick off colonies as you set them up. Your ticks are saved in your own browser.
 - See Jita prices for every P2 and P4, loaded when the page opens.
